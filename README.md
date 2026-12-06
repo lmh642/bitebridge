@@ -17,7 +17,7 @@ MIS course project — Group 6. This is a clickable prototype that runs entirely
 
 - **Locally:** download the repo and double-click `index.html`.
 - **Online (GitHub Pages):** repo → *Settings* → *Pages* → *Source: Deploy from a branch* → `main` / `root` → *Save*.
-  The site appears at `https://<your-username>.github.io/<repo-name>/` after about a minute.
+  The site appears at `[https://<your-username>.github.io/<repo-name>/](https://lmh642.github.io/bitebridge/)` after about a minute.
 
 ## Project structure
 
