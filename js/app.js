@@ -1,7 +1,8 @@
 /* BiteBridge app logic: filtering, notes parsing, views, events */
 
 /* ===== Diet & allergen rules (from ingredient tags) ===== */
-const tags=it=>{const s=new Set();it.ing.forEach(i=>(ING[i]||[]).forEach(t=>s.add(t)));return s};
+const KW={pork:"pork",ham:"pork",bacon:"pork",beef:"beef",chicken:"chicken",lamb:"lamb",shrimp:"shellfish",crab:"shellfish",fish:"sea",egg:"egg",milk:"milk",cheese:"milk"};
+const tags=it=>{const s=new Set();it.ing.forEach(i=>{if(ING[i])ING[i].forEach(t=>s.add(t));else Object.keys(KW).forEach(k=>{if(new RegExp("\\b"+k).test(i))s.add(KW[k])})});return s};
 const LAND=["pork","beef","lamb","chicken"],SEA=["sea","shellfish"];
 function fit(it,r,d){const t=tags(it),has=a=>a.some(x=>t.has(x));
  if(d==="all")return true;
@@ -36,11 +37,11 @@ function undHTML(P){const o=parseNote(P.note);if(!P.note.trim())return `Understa
  return k.length?"We understood: "+k.join(""):`<span class="k q">Try “no egg”, “under NT$100” or “within 5 min”</span>`}
 
 /* ===== State ===== */
-const S={view:"pref",rid:null,tab:"all",feat:0,from:"list",
- protein:new Set(["Pork"]),cuisine:new Set(),spice:"Not spicy",diet:new Set(),alg:new Set(),note:"",seed:0};
+const S={view:"pref",rid:null,tab:"all",mt:"menu",tr:{dir:"en",text:"",res:null,back:null,busy:false,err:""},feat:0,from:"list",
+ protein:new Set(),cuisine:new Set(),spice:null,diet:new Set(),alg:new Set(),note:"",seed:0};
 /* Personal profile: saved on this device */
-const PROF={name:"",protein:new Set(["Seafood","Vegetarian"]),cuisine:new Set(["Taiwanese","Japanese"]),spice:"Not spicy",diet:new Set(["halal"]),alg:new Set(["nuts"]),note:""};
-try{const j=JSON.parse(localStorage.getItem("bb_profile")||"null");if(j){PROF.name=j.name||"";PROF.spice=j.spice||"Not spicy";PROF.note=j.note||"";["protein","cuisine","diet","alg"].forEach(k=>PROF[k]=new Set(j[k]||[]))}}catch(e){}
+const PROF={name:"",protein:new Set(),cuisine:new Set(),spice:null,diet:new Set(),alg:new Set(),note:""};
+try{const j=JSON.parse(localStorage.getItem("bb_profile")||"null");if(j){PROF.name=j.name||"";PROF.spice=j.spice||null;PROF.note=j.note||"";["protein","cuisine","diet","alg"].forEach(k=>PROF[k]=new Set(j[k]||[]))}}catch(e){}
 function saveProf(){try{localStorage.setItem("bb_profile",JSON.stringify({name:PROF.name,spice:PROF.spice,note:PROF.note,protein:[...PROF.protein],cuisine:[...PROF.cuisine],diet:[...PROF.diet],alg:[...PROF.alg]}))}catch(e){}}
 function loadProfInto(){["protein","cuisine","diet","alg"].forEach(k=>S[k]=new Set(PROF[k]));S.spice=PROF.spice;S.note=PROF.note}
 const PROTEIN={"Pork":"pork","Beef":"beef","Chicken":"chicken","Seafood":"seafood","Vegetarian":"veg"};
@@ -68,7 +69,7 @@ function prefForm(P,o){
  return `<div class="half">Food preferences</div>
  <div class="grp"><div class="gh"><b>Protein</b><small>Pick any</small></div><div class="chips">${Object.keys(PROTEIN).map(p=>`<button class="chip ${P.protein.has(p)?"on":""}" data-o="${o}" data-tog="protein" data-v="${p}">${p}</button>`).join("")}</div></div>
  <div class="grp"><div class="gh"><b>Cuisine</b><small>Pick any</small></div><div class="chips">${CUISINE.map(p=>`<button class="chip ${P.cuisine.has(p)?"on":""}" data-o="${o}" data-tog="cuisine" data-v="${p}">${p}</button>`).join("")}</div></div>
- <div class="grp"><div class="gh"><b>Spice level</b><small>Choose one</small></div><div class="chips">${["Not spicy","A little","Spicy"].map(p=>`<button class="chip ${P.spice===p?"on":""}" data-o="${o}" data-spice="${p}">${p}</button>`).join("")}</div></div>
+ <div class="grp"><div class="gh"><b>Spice level</b><small>Choose one</small></div><div class="chips">${["Not spicy","A little","Spicy","Either is fine"].map(p=>`<button class="chip ${P.spice===p?"on":""}" data-o="${o}" data-spice="${p}">${p}</button>`).join("")}</div></div>
  <div class="half">Allergies & restrictions</div>
  <div class="grp"><div class="gh"><b>Diet / religion</b><small>Same icons as the menu tabs</small></div><div class="irow">${DIET.slice(1).map(d=>iChip(d,"diet","")).join("")}</div></div>
  <div class="grp"><div class="gh"><b>Allergens</b><small>Marked under every dish</small></div><div class="irow">${ALG.map(a=>iChip(a,"alg","al")).join("")}</div></div>
@@ -82,7 +83,13 @@ function vPref(){
  <div class="hero"><svg viewBox="0 0 350 150" preserveAspectRatio="xMidYMid slice">
   <rect width="350" height="150" fill="#9AA3A0"/><path d="M0 150L60 0h60L80 150z" fill="#B5BCB8"/><path d="M0 0h350v18H0z" fill="#3B3B3B"/><path d="M0 0h20l-8 18H-8zM40 0h20l-8 18H32zM80 0h20l-8 18H72zM120 0h20l-8 18h-20zM160 0h20l-8 18h-20z" fill="#F2D15A"/>
   <circle cx="320" cy="40" r="70" fill="#7DAA5C"/><circle cx="290" cy="20" r="40" fill="#8DBB6A"/>
-  <path d="M215 112c20-8 60-10 80 0v40h-90z" fill="#F3E6D8" stroke="#3A2E28" stroke-width="2"/><path d="M228 116c8 0 14 6 14 14" stroke="#3A2E28" stroke-width="2" fill="none"/><rect x="250" y="112" width="34" height="14" rx="5" fill="#fff" stroke="#3A2E28" stroke-width="2"/><circle cx="267" cy="119" r="4" fill="#9AA3A0" stroke="#3A2E28"/>
+  <g stroke="#3A2E28" stroke-width="2" stroke-linejoin="round">
+   <path d="M256 108C240 99 220 100 210 108C202 115 202 136 210 143C220 150 240 150 256 144" fill="#F3E6D8"/>
+   <path d="M252 108H352V144H252z" fill="#F3E6D8" stroke="none"/><path d="M255 108H320M255 144H320" fill="none"/>
+   <path d="M210 117h11M208 126h13M210 135h11" fill="none" stroke-linecap="round"/><path d="M243 102c-7-6-20-7-29 1" fill="none" stroke-linecap="round"/>
+   <path d="M318 100H352V150H318z" fill="#5E7F9E"/><path d="M318 100v50" stroke-width="2.4"/>
+   <rect x="262" y="103" width="18" height="44" rx="3" fill="#6B4A33"/><circle cx="271" cy="125" r="13" fill="#fff" stroke-width="2.4"/><rect x="269" y="108" width="4" height="4" fill="#C9C2B4" stroke-width="1.2"/>
+   <path d="M271 125v-8M271 125h6" stroke="#C96A3B" stroke-width="2" stroke-linecap="round"/></g>
   <g transform="rotate(-18 125 85)"><path d="M100 40h56l-7 88h-42z" fill="#F0A54A" fill-opacity=".85" stroke="#3A2E28" stroke-width="2.4"/><path d="M98 40h60" stroke="#3A2E28" stroke-width="3"/><rect x="132" y="2" width="7" height="48" fill="#C96A3B" stroke="#3A2E28" stroke-width="2"/>
    <circle cx="114" cy="112" r="5" fill="#3A2213"/><circle cx="126" cy="117" r="5" fill="#3A2213"/><circle cx="139" cy="111" r="5" fill="#3A2213"/><circle cx="120" cy="103" r="5" fill="#3A2213"/><circle cx="134" cy="102" r="5" fill="#3A2213"/>
    <circle cx="128" cy="70" r="12" fill="#fff" stroke="#3A2E28" stroke-width="2"/><path d="M122 70h12" stroke="#C96A3B" stroke-width="3"/></g>
@@ -121,7 +128,7 @@ function vList(){
 function itemCard(it,r,P){const hit=algOf(it).filter(a=>P.alg.has(a.id));const nd=[...P.diet].filter(x=>!fit(it,r,x)).map(x=>DIET.find(y=>y.id===x).name);
  const no=parseNote(P.note),av=avoidHits(it,no);
  const w=[hit.length?`Contains your allergen: ${hit.map(h=>h.name).join(", ")}`:"",nd.length?`Not ${nd.join(" / ")}`:"",av.length?`Has ${av.map(a=>a.w).join(", ")} (your note)`:"",no.budget&&price(it)>no.budget?`Over your NT$${no.budget} budget`:""].filter(Boolean).join(" · ");
- return `<div class="item ${w?"flag":""}"><div class="photo" style="background:${it.bg}">${it.e}<span class="unit zh">${it.u}</span></div>
+ return `<div class="item ${w?"flag":""}">${it.must?`<span class="must">必吃</span>`:""}<div class="photo" style="background:${it.bg}">${it.e}<span class="unit zh">${it.u}</span></div>
    <div class="it"><h4>${esc(it.en)}</h4><div class="cz"><span class="zh">${it.zh}</span> <i>(${it.py})</i></div>
    <div class="pr">${it.pr}, Ingredients:</div><div class="ing">${esc(it.ing.join(", "))}</div>${algRow(it,P)}${w?`<div class="yw">⚠ Doesn't fit you: ${esc(w)}</div>`:""}</div></div>`}
 function algRow(it,P=S){const a=algOf(it);if(!a.length)return `<div class="algs"><span class="alg none">✓ No listed allergens</span></div>`;
@@ -130,37 +137,58 @@ function vMenu(){
  const r=rest(S.rid),d=DIET.find(x=>x.id===S.tab);
  let note="";
  if(S.tab!=="all")note=`<div class="dnote"><span>${d.icon}</span><span><b>${d.name}:</b> ${d.desc}</span></div>`;
- if(S.tab==="halal"&&!r.halal)note+=`<div class="dnote warn"><span>⚠️</span><span><b>This store is not halal-certified.</b> Only dishes without pork, blood, alcohol or meat are listed; cookware may be shared with non-halal food.</span></div>`;
- const cats=r.cats.map(c=>({c:c.c,items:c.items.filter(it=>fit(it,r,S.tab))})).filter(c=>c.items.length);
+ if(S.diet.has("halal")&&!r.halal)note+=`<div class="dnote warn"><span>⚠️</span><span><b>This store is not halal-certified.</b> Only dishes without pork, blood, alcohol or meat are listed; cookware may be shared with non-halal food.</span></div>`;
+ const ok=new Set(matches(r)),must=S.mt==="must";
+ const cats=r.cats.map(c=>({c:c.c,items:c.items.filter(it=>must?it.must:ok.has(it))})).filter(c=>c.items.length);
+ const seg=`<div class="dtabs mtabs"><button class="dtab ${must?"":"on"}" data-mt="menu">🍽️ Menu for you</button><button class="dtab ${must?"on":""}" data-mt="must">🔥 Must eat</button></div>`;
+ if(must)note=`<div class="dnote"><span>‼️</span><span><b>Must eat:</b> the dishes this shop is known for. Shown even if they don't fit your picks; check the warnings.</span></div>`;
  return `<button class="back" data-go="${S.from}">← ${S.from==="today"?"Today's picks":"All restaurants"}</button>
  <div class="mhead"><h1>${r.en}</h1><button class="helpdot" data-go="speak" aria-label="Audio help"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></button></div>
  <div class="sign mbanner" style="background:linear-gradient(#5b5f63,#2f3134);border-radius:12px">${sign(r)}</div>
  <div class="avail">English Menu Available in Store: ✅</div>
- <div class="dtabs">${DIET.map(x=>`<button class="dtab ${S.tab===x.id?"on":""}" data-tab="${x.id}"><span class="ic" style="background:${x.bg}">${x.icon}</span>${x.name} <em>${all(r).filter(it=>fit(it,r,x.id)).length}</em></button>`).join("")}</div>
- <div class="mpanel">${note}
+ ${seg}<div class="mpanel">${note}
  ${cats.length?cats.map(c=>`<div class="cat">${c.c}</div>${c.items.map(it=>{
    return itemCard(it,r,S)}).join("")}`).join("")
- :`<div class="empty">No ${d.name} dishes at this store yet.</div>`}</div>
+ :must?`<div class="empty">Must-eat dishes for this shop are coming soon.</div>`:`<div class="empty">No dishes here fit your picks.<br>Try editing your preferences.</div>`}</div>
  <div style="height:64px"></div>`}
 
 /* ===== 4. Audio help ===== */
 function notePhrase(){const o=parseNote(S.note);const a=o.avoid.filter(x=>x.zh);if(!a.length)return null;
  return {en:"Please don't add "+a.map(x=>x.w).join(" or ")+". Thank you!",zh:"請不要加"+a.map(x=>x.zh).join("、")+"，謝謝。",py:"from your notes"}}
-function vSpeak(){const np=notePhrase();const f=S.feat===-1&&np?np:PHR[Math.max(0,S.feat)];
+/* Two-way translation: MyMemory (no key) + pinyin-pro for pinyin.
+   Default English → Chinese; tap ⇄ to switch to Chinese → English for the clerk. */
+const phr=i=>i===-2?S.tr.res:i===-1?notePhrase():PHR[i];
+async function translate(){const t=S.tr.text.trim();if(!t){toast("Type something first");return}if(S.tr.busy)return;
+ S.tr.busy=true;S.tr.err="";render(true);
+ const toEn=S.tr.dir==="zh",pyOf=z=>{try{return window.pinyinPro?pinyinPro.pinyin(z):""}catch(e){return""}};
+ try{const r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(t)+"&langpair="+(toEn?"zh-TW|en":"en|zh-TW"));const j=await r.json();
+  const out=j&&j.responseData&&j.responseData.translatedText;if(+j.responseStatus!==200||!out)throw 0;
+  if(toEn)S.tr.back={zh:t,py:pyOf(t),en:out};
+  else{S.tr.back=null;S.tr.res={en:t,zh:out,py:pyOf(out)||"(pinyin unavailable)"};S.feat=-2}}
+ catch(e){S.tr.err="Couldn't translate right now. Check your connection, or use a phrase below."}
+ S.tr.busy=false;render(true)}
+function vSpeak(){const np=notePhrase(),tr=S.tr.res;const f=S.feat===-2&&tr?tr:S.feat===-1&&np?np:PHR[Math.max(0,S.feat)];
  return `<div class="eyebrow">A little language confidence</div><h1>Let's say it together.</h1>
  <p class="sub">Show a phrase to staff, or use the play control.</p>
- <div class="feat"><div class="t"><div class="en">${esc(f.en)}</div><div class="zhb zh">${f.zh}</div><div class="py">${f.py}</div><button class="show" data-act="show">Show full screen ⤢</button></div>
+ ${(()=>{const zhIn=S.tr.dir==="zh",a=zhIn?"中文":"English",b=zhIn?"English":"中文";return `<div class="trbox"><div class="gh"><b>Translator</b><div class="trdir"><span>${a}</span><button class="swap" data-act="swap" aria-label="Switch translation direction">⇄</button><span>${b}</span></div></div>
+  <textarea id="trin" maxlength="200" placeholder="${zhIn?"請輸入中文，會翻譯成英文給客人看":"e.g. Can I have less rice, please?"}">${esc(S.tr.text)}</textarea>
+  <button class="trbtn" data-act="translate" ${S.tr.busy?"disabled":""}>${S.tr.busy?(zhIn?"翻譯中…":"Translating…"):(zhIn?"翻譯成英文":"Translate to Chinese")}</button>`})()}
+  ${S.tr.err?`<div class="trerr">${esc(S.tr.err)}</div>`:""}
+  ${S.tr.back?`<div class="trback"><div class="lbl">中文 → English · machine-translated</div><div class="en">${esc(S.tr.back.en)}</div><div class="zh">${esc(S.tr.back.zh)}</div>${S.tr.back.py?`<div class="py">${esc(S.tr.back.py)}</div>`:""}</div>`:""}</div>
+ <div class="feat"><div class="t">${S.feat===-2&&tr?`<div class="mt">Machine-translated · may not be perfect</div>`:""}<div class="en">${esc(f.en)}</div><div class="zhb zh">${esc(f.zh)}</div><div class="py">${esc(f.py)}</div><button class="show" data-act="show">Show full screen ⤢</button></div>
   <div class="pb"><button data-play="${S.feat}" aria-label="Play">${play.replace('<svg','<svg style="fill:#3D5E3A;width:16px;height:16px"')}</button>Play</div></div>
+ ${tr&&S.feat!==-2?`<div class="sec">Your translation</div><div class="ph" style="border-color:#7FA37A;background:#F4F8F1"><button class="t" data-feat="-2"><b>${esc(tr.en)}</b><div class="zh">${esc(tr.zh)}</div><div class="py">machine-translated</div></button><button class="pl" data-play="-2" aria-label="Play">${play}</button></div>`:""}
  ${np&&S.feat!==-1?`<div class="sec">From your notes</div><div class="ph" style="border-color:#C99A5B;background:#FFF8EC"><button class="t" data-feat="-1"><b>${esc(np.en)}</b><div class="zh">${np.zh}</div><div class="py">auto-made from your notes</div></button><button class="pl" data-play="-1" aria-label="Play">${play}</button></div><div class="sec">Common phrases</div>`:""}
  ${PHR.map((p,i)=>i===S.feat?"":`<div class="ph"><button class="t" data-feat="${i}"><b>${esc(p.en)}</b><div class="zh">${p.zh}</div><div class="py">${p.py}</div></button><button class="pl" data-play="${i}" aria-label="Play">${play}</button></div>`).join("")}`}
 
 /* ===== Today's picks (from profile) ===== */
 function shuffle(a,seed){a=a.slice();let s=seed+1;for(let i=a.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const profSum=()=>[...[...PROF.diet].map(d=>DIET.find(x=>x.id===d).icon+" "+DIET.find(x=>x.id===d).name),...[...PROF.alg].map(a=>ALG.find(x=>x.id===a).icon+" No "+ALG.find(x=>x.id===a).name.toLowerCase()),...PROF.protein,...PROF.cuisine,...(PROF.spice?["🌶️ "+PROF.spice]:[])];
 function vToday(){
  const pool=R.flatMap(r=>matches(r,PROF).map(it=>({r,it})));
  const byR={};shuffle(pool,S.seed).forEach(x=>{(byR[x.r.id]=byR[x.r.id]||[]).push(x)});
  const picks=Object.values(byR).map(a=>a[0]).slice(0,3);
- const sum=[...[...PROF.diet].map(d=>DIET.find(x=>x.id===d).icon+" "+DIET.find(x=>x.id===d).name),...[...PROF.alg].map(a=>ALG.find(x=>x.id===a).icon+" No "+ALG.find(x=>x.id===a).name.toLowerCase()),...PROF.protein,...PROF.cuisine];
+ const sum=profSum();
  return `<button class="back" data-go="pref">← Back</button>
  <div class="eyebrow">Based on your profile</div><h1>Today's lunch for you.</h1>
  <div class="picked">${sum.map(p=>`<span class="chip on">${esc(p)}</span>`).join("")}<button class="edit" data-go="me">Edit profile</button></div>
@@ -174,8 +202,7 @@ function vToday(){
 function vMe(){
  return `<div class="eyebrow">Your profile</div><h1>My food profile</h1>
  <div class="pcard"><span class="av">🙂</span><div style="flex:1"><input id="pname" placeholder="Your name" value="${esc(PROF.name)}"><small>Saved on this device · used for “Pick for me”</small></div></div>
- ${prefForm(PROF,'prof')}
- <button class="cta" data-act="today">Recommend today's lunch <span>→</span></button>`}
+ <div class="pspace"></div>`}
 
 /* ===== Render ===== */
 const STEP={pref:1,list:2,menu:3,speak:4,today:2,me:0};
@@ -186,7 +213,8 @@ function render(keep){const b=$("#body"),st=b.scrollTop;
  document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("on",x.dataset.go===nv));
  $("#helpbar").style.display=S.view==="menu"?"flex":"none";
  document.querySelectorAll("textarea.note").forEach(n=>n.oninput=e=>{const P=n.dataset.o==="prof"?PROF:S;P.note=e.target.value;if(P===PROF)saveProf();const u=document.getElementById("und-"+n.dataset.o);if(u)u.innerHTML=undHTML(P)});
- const pn=$("#pname");if(pn)pn.oninput=e=>{PROF.name=e.target.value;saveProf()};}
+ const pn=$("#pname");if(pn)pn.oninput=e=>{PROF.name=e.target.value;saveProf()};
+ const ti=$("#trin");if(ti){ti.oninput=e=>{S.tr.text=e.target.value};ti.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();translate()}}}}
 function go(v){S.view=v;render()}
 
 document.addEventListener("click",e=>{
@@ -198,12 +226,15 @@ document.addEventListener("click",e=>{
  if(d.act==="shuffle"){S.seed++;render();return}
  if(d.act==="useprof"){loadProfInto();go("list");return}
  if(d.go){if(d.go==="speak"&&S.view!=="speak")S.feat=notePhrase()?-1:(S.feat>0?S.feat:0);go(d.go);return}
- if(d.r){if(S.view==="today")loadProfInto();S.rid=d.r;S.tab="all";S.from=S.view==="today"?"today":"list";go("menu");return}
+ if(d.r){if(S.view==="today"||S.view==="me")loadProfInto();S.rid=d.r;S.tab="all";S.mt="menu";S.from=S.view==="today"?"today":"list";go("menu");return}
  if(d.tab){S.tab=d.tab;render(true);return}
+ if(d.mt){S.mt=d.mt;render(true);return}
  if(d.feat!==undefined){S.feat=+d.feat;render();return}
- if(d.play!==undefined){speak(+d.play===-1?notePhrase().zh:PHR[+d.play].zh);return}
- if(d.act==="show"){const f=S.feat===-1?notePhrase():PHR[S.feat];$("#bz").textContent=f.zh;$("#bp").textContent=f.py;$("#be").textContent=f.en;$("#big").classList.add("show");return}
- if(d.act==="bplay"){speak((S.feat===-1?notePhrase():PHR[S.feat]).zh);return}
+ if(d.play!==undefined){speak(phr(+d.play).zh);return}
+ if(d.act==="translate"){translate();return}
+ if(d.act==="swap"){S.tr.dir=S.tr.dir==="en"?"zh":"en";S.tr.text="";S.tr.err="";render(true);const ti=$("#trin");if(ti)ti.focus();return}
+ if(d.act==="show"){const f=phr(S.feat);$("#bz").textContent=f.zh;$("#bp").textContent=f.py;$("#be").textContent=f.en;$("#big").classList.add("show");return}
+ if(d.act==="bplay"){speak(phr(S.feat).zh);return}
  if(d.act==="bclose"){$("#big").classList.remove("show");return}
 });
 try{speechSynthesis.getVoices()}catch(e){}
