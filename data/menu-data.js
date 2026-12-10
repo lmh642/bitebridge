@@ -23,7 +23,12 @@ const ING={pork:["pork"],"pork belly":["pork"],"pork broth":["pork","broth"],lar
  egg:["egg"],mayonnaise:["egg"],milk:["milk"],cheese:["milk"],butter:["milk"],
  peanuts:["nuts"],"peanut sauce":["nuts"],"sesame & peanut sauce":["nuts"],cashews:["nuts"],honey:["honey"],
  "rice wine":["alcohol"],mirin:["alcohol"]};
-
+const BADGE={
+ must:  {t:"Must-try",           i:"‼️", bg:"#FBE3A8"},
+ rec:   {t:"Team pick",          i:"👍", bg:"#DCEFD4"},
+ easy:  {t:"Foreigner-friendly", i:"🌏", bg:"#DAE8F1"},
+ sticky:{t:"Thick & gooey",      i:"🫠", bg:"#EEEAE0"}
+};
 /* ===== Restaurants (from the team's Figma; prices & ingredients are demo values) ===== */
 const R=[
  {id:"bafang",en:"Bafang Dumpling",zh:"八方雲集",sub:"BAFANG DUMPLING · 政大指南店",desc:"Online or over-the-counter, bus your tray",cuisine:"Taiwanese",walk:4,tags:"Dumplings · Potstickers · Noodles · Beef · Pork",
@@ -73,6 +78,59 @@ const R=[
     {en:"Miso Soup",zh:"味噌湯",py:"wèicēng tāng",pr:"$30/bowl",e:"🥣",bg:"#EFE3CB",u:"一碗",ing:["miso","tofu","seaweed","bonito broth"]},
     {en:"Japanese Rolled Omelet",zh:"玉子燒",py:"yùzǐ shāo",pr:"$35",e:"🍳",bg:"#FBEEB8",u:"一份",ing:["egg","sugar","milk"]},
     {en:"Edamame",zh:"毛豆",py:"máodòu",pr:"$30",e:"🫛",bg:"#DDEBD3",u:"一份",ing:["edamame","salt"]}]}
+  ]},
+  {id:"hot thick soup",en:"Geng Da Wang",zh:"焿大王",sub:"Geng Da Wang · 政大店",desc:"Foreigner tip: try the chicken rice!",cuisine:"Taiwanese",walk:2,tags:"Rice · Noodles · Thick soup · Pork",
+  sign:{bg:"#23234D",fg:"#e12f1bd4"},x:232,y:62,q:"焿大王 政大",
+    cats:[
+   {c:"Thick Soup 羹（湯）",items:[
+    {en:"Mixed Thick Soup",zh:"綜合羹",py:"zònghé gēng",pr:"$60/bowl",e:"🥣",bg:"#F1D9C2",u:"一碗",ing:["pork","squid","cuttlefish","fish paste","egg","bamboo shoots","cornstarch"]}, // ⚠️ 綜合裡面有哪幾種料，要再確認
+    {en:"Pork Thick Soup",zh:"肉羹",py:"ròu gēng",pr:"$55/bowl",e:"🥣",bg:"#F1D9C2",u:"一碗",ing:["pork","fish paste","egg","bamboo shoots","cornstarch"]},
+    {en:"Cuttlefish Thick Soup",zh:"花枝羹",py:"huāzhī gēng",pr:"$55/bowl",e:"🦑",bg:"#F6E3D6",u:"一碗",ing:["cuttlefish","fish paste","egg","bamboo shoots","cornstarch"]},
+    {en:"Squid Thick Soup",zh:"魷魚羹",py:"yóuyú gēng",pr:"$55/bowl",e:"🦑",bg:"#F6E3D6",u:"一碗",ing:["squid","egg","bamboo shoots","cornstarch"]},
+    {en:"Milkfish Thick Soup",zh:"虱目魚羹",py:"shīmùyú gēng",pr:"$55/bowl",e:"🐟",bg:"#DAE8F1",u:"一碗",ing:["fish","fish paste","egg","bamboo shoots","cornstarch"]}]},
+   {c:"Thick Soup + Noodles/Rice 羹麵・羹飯・羹米粉・羹粄條",items:[
+    {en:"Mixed Thick Soup with Noodles or Rice",zh:"綜合羹麵／飯",py:"zònghé gēng miàn / fàn",pr:"$75/bowl",e:"🍜",bg:"#F0D3BE",u:"一碗",ing:["pork","squid","cuttlefish","fish paste","egg","bamboo shoots","cornstarch","noodles or rice"]},
+    {en:"Pork Thick Soup with Noodles or Rice",zh:"肉羹麵／飯",py:"ròu gēng miàn / fàn",pr:"$70/bowl",e:"🍜",bg:"#F0D3BE",u:"一碗",ing:["pork","fish paste","egg","bamboo shoots","cornstarch","noodles or rice"]},
+    {en:"Cuttlefish Thick Soup with Noodles or Rice",zh:"花枝羹麵／飯",py:"huāzhī gēng miàn / fàn",pr:"$70/bowl",e:"🍜",bg:"#F6E3D6",u:"一碗",ing:["cuttlefish","fish paste","egg","bamboo shoots","cornstarch","noodles or rice"]},
+    {en:"Squid Thick Soup with Noodles or Rice",zh:"魷魚羹麵／飯",py:"yóuyú gēng miàn / fàn",pr:"$70/bowl",e:"🍜",bg:"#F6E3D6",u:"一碗",ing:["squid","egg","bamboo shoots","cornstarch","noodles or rice"]},
+    {en:"Milkfish Thick Soup with Noodles or Rice",zh:"虱目魚羹麵／飯",py:"shīmùyú gēng miàn / fàn",pr:"$70/bowl",e:"🍜",bg:"#DAE8F1",u:"一碗",ing:["fish","fish paste","egg","bamboo shoots","cornstarch","noodles or rice"]}]},
+   {c:"Rice 飯類",items:[
+    {en:"Pork Knuckle Rice",zh:"豬腳飯",py:"zhūjiǎo fàn",pr:"$115/bowl",e:"🍖",bg:"#F2D6C6",u:"一碗",ing:["pork","rice","braising sauce"]},
+    {en:"Braised Pork Leg Rice (lean thigh)",zh:"知高飯",py:"zhīgāo fàn",pr:"$105/bowl",e:"🍖",bg:"#F2D6C6",u:"一碗",ing:["pork","rice","braising sauce"]},
+    {en:"Braised Chicken Bento",zh:"雞魯便當",py:"jī lǔ biàndāng",pr:"$90/box",e:"🍱",bg:"#F5E6C3",u:"一個",ing:["chicken","rice","braising sauce","vegetables"]}, // ⚠️ 便當配菜要確認
+    {en:"Braised Pork Bento",zh:"魯肉便當",py:"lǔròu biàndāng",pr:"$75/box",e:"🍱",bg:"#F2D6C6",u:"一個",ing:["pork","rice","braising sauce","vegetables"]},
+    {en:"Braised Shredded Chicken Rice",zh:"雞魯飯",py:"jī lǔ fàn",pr:"$40 S / $55 L",e:"🍚",bg:"#F5E6C3",u:"一碗",ing:["chicken","rice","braising sauce"]},
+    {en:"Chicken Rice",zh:"雞肉飯",py:"jīròu fàn",pr:"$35 S / $50 L",e:"🍚",bg:"#F5E6C3",u:"一碗",ing:["chicken","rice","braising sauce"]}, // ⚠️ 有沒有淋滷汁
+    {en:"Braised Pork Rice",zh:"魯肉飯",py:"lǔròu fàn",pr:"$30 S / $45 L",e:"🍚",bg:"#F2D6C6",u:"一碗",ing:["pork","rice","braising sauce"]}]},
+   {c:"Soups 湯類",items:[
+    {en:"Pork Diaphragm Soup",zh:"肝連湯",py:"gānlián tāng",pr:"$50/bowl",e:"🍲",bg:"#F1D9C2",u:"一碗",ing:["pork","ginger","scallion"]},
+    {en:"Pork Cheek Soup",zh:"嘴邊肉湯",py:"zuǐbiānròu tāng",pr:"$50/bowl",e:"🍲",bg:"#F1D9C2",u:"一碗",ing:["pork","ginger","scallion"]},
+    {en:"Pork Intestine Soup",zh:"粉腸湯",py:"fěncháng tāng",pr:"$50/bowl",e:"🍲",bg:"#F1D9C2",u:"一碗",ing:["pork","ginger","scallion"]},
+    {en:"Daylily Soup",zh:"金針湯",py:"jīnzhēn tāng",pr:"$40/bowl",e:"🌼",bg:"#FBEFCB",u:"一碗",ing:["daylily","pork"]}, // ⚠️ 有沒有加肉絲
+    {en:"Pork Ball Soup",zh:"貢丸湯",py:"gòngwán tāng",pr:"$35/bowl",e:"🍲",bg:"#EFE3CB",u:"一碗",ing:["pork balls","celery"]}]}, // ⚠️ 配料要確認
+   {c:"Noodle Soups & Dry Noodles 湯麵・乾麵",items:[
+    {en:"Pork Ball Soup with Yellow Noodles",zh:"貢丸湯油麵",py:"gòngwán tāng yóumiàn",pr:"$60/bowl",e:"🍜",bg:"#F6E7BF",u:"一碗",ing:["pork balls","wheat noodles"]},
+    {en:"Pork Ball Soup with Rice Vermicelli",zh:"貢丸湯米粉",py:"gòngwán tāng mǐfěn",pr:"$60/bowl",e:"🍜",bg:"#F2EEE3",u:"一碗",ing:["pork balls","rice noodles"]},
+    {en:"Pork Ball Soup with Egg Noodles",zh:"貢丸湯意麵",py:"gòngwán tāng yìmiàn",pr:"$60/bowl",e:"🍜",bg:"#FBEFC4",u:"一碗",ing:["pork balls","egg noodles"]},
+    {en:"Pork Ball Soup with Flat Rice Noodles",zh:"貢丸湯粄條",py:"gòngwán tāng bǎntiáo",pr:"$60/bowl",e:"🍜",bg:"#F2EEE3",u:"一碗",ing:["pork balls","flat rice noodles"]},
+    {en:"Dry Yellow Noodles",zh:"乾油麵",py:"gān yóumiàn",pr:"$40 S / $60 L",e:"🍝",bg:"#F6E7BF",u:"一碗",ing:["wheat noodles","minced pork sauce","bean sprouts"]}, // ⚠️ 有沒有肉燥
+    {en:"Dry Flat Rice Noodles",zh:"乾粄條",py:"gān bǎntiáo",pr:"$40 S / $60 L",e:"🍝",bg:"#F2EEE3",u:"一碗",ing:["flat rice noodles","minced pork sauce","bean sprouts"]},
+    {en:"Dry Egg Noodles",zh:"乾意麵",py:"gān yìmiàn",pr:"$40 S / $60 L",e:"🍝",bg:"#FBEFC4",u:"一碗",ing:["egg noodles","minced pork sauce","bean sprouts"]}]},
+   {c:"Sides 小菜",items:[
+    {en:"Braised Pork Knuckle",zh:"魯豬腳",py:"lǔ zhūjiǎo",pr:"$75",e:"🍖",bg:"#F2D6C6",u:"一份",ing:["pork","braising sauce"]},
+    {en:"Blanched Squid",zh:"燙魷魚",py:"tàng yóuyú",pr:"$70",e:"🦑",bg:"#F6E3D6",u:"一份",ing:["squid","ginger","scallion"]},
+    {en:"Pork Diaphragm",zh:"肝連",py:"gānlián",pr:"$60",e:"🥩",bg:"#F2D6C6",u:"一份",ing:["pork","ginger","scallion"]},
+    {en:"Pork Cheek",zh:"嘴邊肉",py:"zuǐbiānròu",pr:"$60",e:"🥩",bg:"#F2D6C6",u:"一份",ing:["pork","ginger","scallion"]},
+    {en:"Pork Intestine",zh:"粉腸",py:"fěncháng",pr:"$55",e:"🥩",bg:"#F2D6C6",u:"一份",ing:["pork","ginger","scallion"]},
+    {en:"Century Egg Tofu",zh:"皮蛋豆腐",py:"pídàn dòufu",pr:"$35",e:"🥚",bg:"#EEF1F5",u:"一份",ing:["century egg","tofu","soy sauce","scallion"]}, // ⚠️ 有沒有柴魚片
+    {en:"Blanched Greens (ask for no braising sauce = vegetarian)",zh:"燙青菜",py:"tàng qīngcài",pr:"$35",e:"🥬",bg:"#DDEBD3",u:"一份",ing:["vegetables","garlic"]}, // 預設清燙；滷汁是另外選的
+    {en:"Braised Bamboo Shoots",zh:"魯筍干",py:"lǔ sǔngān",pr:"$35",e:"🎋",bg:"#EADBC1",u:"一份",ing:["bamboo shoots","braising sauce"]},
+    {en:"Pork Head Skin",zh:"豬頭皮",py:"zhūtóupí",pr:"$30",e:"🥩",bg:"#F2D6C6",u:"一份",ing:["pork","ginger","scallion"]},
+    {en:"Braised Tofu & Kelp Combo",zh:"豆干海帶（雙拼）",py:"dòugān hǎidài (shuāngpīn)",pr:"$25",e:"🟫",bg:"#EADBC1",u:"一份",ing:["dried tofu","kelp","braising sauce"]},
+    {en:"Fried Tofu",zh:"油豆腐",py:"yóu dòufu",pr:"$20",e:"🟨",bg:"#FBEFC4",u:"一份",ing:["fried tofu","braising sauce"]},
+    {en:"Steamed Rice",zh:"白飯",py:"báifàn",pr:"$15/bowl",e:"🍚",bg:"#F2EEE3",u:"一碗",ing:["rice"]},
+    {en:"Braised Egg",zh:"魯蛋",py:"lǔdàn",pr:"$12",e:"🥚",bg:"#FBEEB8",u:"一個",ing:["egg","braising sauce"]},
+    {en:"Braised Pork Ball (1 pc)",zh:"魯貢丸一顆",py:"lǔ gòngwán yì kē",pr:"$10",e:"🍡",bg:"#EFE3CB",u:"一個",ing:["pork balls","braising sauce"]}]}
   ]}
 ];
 const PHR=[
