@@ -42,6 +42,10 @@ const S={view:"pref",rid:null,tab:"all",mt:"menu",tr:{dir:"en",text:"",res:null,
 /* Personal profile: saved on this device */
 const PROF={name:"",protein:new Set(),cuisine:new Set(),spice:null,diet:new Set(),alg:new Set(),note:""};
 try{const j=JSON.parse(localStorage.getItem("bb_profile")||"null");if(j){PROF.name=j.name||"";PROF.spice=j.spice||null;PROF.note=j.note||"";["protein","cuisine","diet","alg"].forEach(k=>PROF[k]=new Set(j[k]||[]))}}catch(e){}
+/* Auto-restore saved Allergies & restrictions into the current session on startup */
+S.diet=new Set(PROF.diet);
+S.alg=new Set(PROF.alg);
+
 function saveProf(){try{localStorage.setItem("bb_profile",JSON.stringify({name:PROF.name,spice:PROF.spice,note:PROF.note,protein:[...PROF.protein],cuisine:[...PROF.cuisine],diet:[...PROF.diet],alg:[...PROF.alg]}))}catch(e){}}
 function loadProfInto(){["protein","cuisine","diet","alg"].forEach(k=>S[k]=new Set(PROF[k]));S.spice=PROF.spice;S.note=PROF.note}
 const PROTEIN={"Pork":"pork","Beef":"beef","Chicken":"chicken","Seafood":"seafood","Vegetarian":"veg"};
@@ -200,9 +204,20 @@ function vToday(){
 
 /* ===== Profile ===== */
 function vMe(){
+ const iChip=(x,key,cls)=>`<button class="ichip ${cls} ${PROF[key].has(x.id)?"on":""}" data-o="prof" data-tog="${key}" data-v="${x.id}"><span class="ic" style="background:${x.bg}">${x.icon}</span>${x.name}</button>`;
+ const saved=[
+  ...[...PROF.diet].map(d=>{const x=DIET.find(y=>y.id===d);return x?`${x.icon} ${x.name}`:""}),
+  ...[...PROF.alg].map(a=>{const x=ALG.find(y=>y.id===a);return x?`${x.icon} No ${x.name.toLowerCase()}`:""})
+ ].filter(Boolean);
  return `<div class="eyebrow">Your profile</div><h1>My food profile</h1>
  <div class="pcard"><span class="av">🙂</span><div style="flex:1"><input id="pname" placeholder="Your name" value="${esc(PROF.name)}"><small>Saved on this device · used for “Pick for me”</small></div></div>
- <div class="pspace"></div>`}
+ <div class="half">Saved allergies &amp; restrictions</div>
+ ${saved.length
+  ?`<div class="picked" style="margin-top:8px">${saved.map(p=>`<span class="chip on">${esc(p)}</span>`).join("")}</div>`
+  :`<p class="fine" style="margin:6px 0 10px">None selected yet. Any diet or allergen you pick on the Lunch page will automatically appear here.</p>`}
+ <div class="grp"><div class="gh"><b>Diet / religion</b><small>Auto-synced with Lunch</small></div><div class="irow">${DIET.slice(1).map(d=>iChip(d,"diet","")).join("")}</div></div>
+ <div class="grp"><div class="gh"><b>Allergens</b><small>Auto-synced with Lunch</small></div><div class="irow">${ALG.map(a=>iChip(a,"alg","al")).join("")}</div></div>
+ <p class="fine">Saved automatically on this device and applied every time you open BiteBridge.</p>`}
 
 /* ===== Render ===== */
 const STEP={pref:1,list:2,menu:3,speak:4,today:2,me:0};
@@ -220,7 +235,21 @@ function go(v){S.view=v;render()}
 document.addEventListener("click",e=>{
  const pin=e.target.closest("[data-pin]");if(pin){const c=$("#rc-"+pin.dataset.pin);c.scrollIntoView({behavior:"smooth",block:"start"});c.classList.add("hl");setTimeout(()=>c.classList.remove("hl"),1400);return}
  const t=e.target.closest("button");if(!t)return;const d=t.dataset;
- if(d.tog){const P=d.o==="prof"?PROF:S;const s=P[d.tog];s.has(d.v)?s.delete(d.v):s.add(d.v);if(P===PROF)saveProf();render(true);return}
+ if(d.tog){
+  const P=d.o==="prof"?PROF:S;
+  const s=P[d.tog];
+  s.has(d.v)?s.delete(d.v):s.add(d.v);
+  // Auto-sync Allergies & restrictions (diet & alg) between Lunch and Profile
+  if(d.tog==="diet"||d.tog==="alg"){
+   const other=P===PROF?S:PROF;
+   other[d.tog]=new Set(s);
+   saveProf();
+  }else if(P===PROF){
+   saveProf();
+  }
+  render(true);
+  return;
+ }
  if(d.spice){const P=d.o==="prof"?PROF:S;P.spice=d.spice;if(P===PROF)saveProf();render(true);return}
  if(d.act==="today"){S.seed=Math.floor(Math.random()*1000);go("today");return}
  if(d.act==="shuffle"){S.seed++;render();return}
