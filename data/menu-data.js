@@ -36,6 +36,10 @@ const ING={
  squid:["sea"],fish:["sea"],salmon:["sea"],tuna:["sea"],
  "bonito broth":["sea","broth"],"fish balls":["sea"],"fish paste":["sea"],
  cuttlefish:["sea"],"fish sauce":["sea"],
+  // "May contain" items: treated as present, to be safe
+ "bread (may contain dairy)":["milk"],
+ "dressing (may contain anchovy)":["sea"],
+ "note: may be cooked in lard":["pork"],
  // Egg & dairy
  egg:["egg"],"egg noodles":["egg"],"century egg":["egg"],mayonnaise:["egg"],
  milk:["milk"],cheese:["milk"],butter:["milk"],cream:["milk"],
