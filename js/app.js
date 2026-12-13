@@ -154,7 +154,7 @@ function vMenu(){
  ${cats.length?cats.map(c=>`<div class="cat">${c.c}</div>${c.items.map(it=>{
    return itemCard(it,r,S)}).join("")}`).join("")
  :must?`<div class="empty">Must-eat dishes for this shop are coming soon.</div>`:`<div class="empty">No dishes here fit your picks.<br>Try editing your preferences.</div>`}</div>
- <div style="height:64px"></div>`}
+ <p class="fine">Filters are a guide, not a guarantee. Always confirm ingredients and allergens with the restaurant.</p><div style="height:64px"></div>`}
 
 /* ===== 4. Audio help ===== */
 function notePhrase(){const o=parseNote(S.note);const a=o.avoid.filter(x=>x.zh);if(!a.length)return null;
