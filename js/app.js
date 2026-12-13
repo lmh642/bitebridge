@@ -122,7 +122,7 @@ function vList(){
  <p class="sub">Tap a card to see its menu, tap the photo to open Google Maps.</p>
  <div class="picked">${picked.map(p=>`<span class="chip on">${esc(p)}</span>`).join("")}<button class="edit" data-go="pref">Edit</button></div>
  ${S.note.trim()?`<div class="und" style="margin:-4px 0 10px">📝 ${undHTML(S).replace("We understood: ","")}</div>`:""}
- ${map}
+ ${window.initMap&&window.L&&window.L.map?'<div class="map" id="leafmap"></div>':map}
  ${L.length?L.map(({r,m},i)=>`<div class="rcard" id="rc-${r.id}">
    <a class="sign" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.q)}" target="_blank" rel="noopener" style="background:linear-gradient(#5b5f63,#2f3134)">${i===0?'<span class="match">✓ A match for your picks</span>':""}${sign(r)}<span class="gm">📍 Google Maps ↗</span></a>
    <button class="rb" data-r="${r.id}"><div><h3>${r.en}</h3><p>🚶 ${r.walk} min from NCCU · ${r.desc}</p><div class="tags">${r.tags}</div><p>${m.length} dish${m.length>1?"es":""} fit your picks</p></div><span class="go">Menu ›</span></button></div>`).join("")
@@ -223,6 +223,7 @@ function vMe(){
 const STEP={pref:1,list:2,menu:3,speak:4,today:2,me:0};
 function render(keep){const b=$("#body"),st=b.scrollTop;
  b.innerHTML={pref:vPref,list:vList,menu:vMenu,speak:vSpeak,today:vToday,me:vMe}[S.view]();
+ if(S.view==="list"&&window.initMap)initMap();
  b.scrollTop=keep?st:0; if(STEP[S.view])prog(STEP[S.view]);else $("#prog").innerHTML="";
  const nv={pref:"pref",list:"list",menu:"list",speak:"speak",today:"pref",me:"me"}[S.view];
  document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("on",x.dataset.go===nv));
