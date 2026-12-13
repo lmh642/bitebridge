@@ -131,7 +131,7 @@ function vList(){
 /* ===== 3. English menu ===== */
 function itemCard(it,r,P){const hit=algOf(it).filter(a=>P.alg.has(a.id));const nd=[...P.diet].filter(x=>!fit(it,r,x)).map(x=>DIET.find(y=>y.id===x).name);
  const no=parseNote(P.note),av=avoidHits(it,no);
- const w=[hit.length?`Contains your allergen: ${hit.map(h=>h.name).join(", ")}`:"",nd.length?`Not ${nd.join(" / ")}`:"",av.length?`Has ${av.map(a=>a.w).join(", ")} (your note)`:"",no.budget&&price(it)>no.budget?`Over your NT$${no.budget} budget`:"",(P.spice==="Not spicy"&&heat(it)>0)||(P.spice==="A little"&&heat(it)>1)?"Too spicy for you":"",P.protein.size&&!protOk(it,P)?"Not one of your protein picks":""].filter(Boolean).join(" · ");
+ const w=[hit.length?`Contains your allergen: ${hit.map(h=>h.name).join(", ")}`:"",nd.length?`Not ${nd.join(" / ")}`:"",av.length?`Has ${av.map(a=>a.w).join(", ")} (your note)`:"",no.budget&&price(it)>no.budget?`Over your NT$${no.budget} budget`:"",(P.spice==="Not spicy"&&heat(it)>0)||(P.spice==="A little"&&heat(it)>1)?"Too spicy for you":""].filter(Boolean).join(" · ");
  return `<div class="item ${w?"flag":""}">${it.must?`<span class="must">必吃</span>`:""}<div class="photo" style="background:${it.bg}">${it.e}<span class="unit zh">${it.u}</span></div>
    <div class="it"><h4>${esc(it.en)}</h4><div class="cz"><span class="zh">${it.zh}</span> <i>(${it.py})</i></div>
    <div class="pr">${it.pr}, Ingredients:</div><div class="ing">${esc(it.ing.join(", "))}</div>${algRow(it,P)}${w?`<div class="yw">⚠ Doesn't fit you: ${esc(w)}</div>`:""}</div></div>`}
