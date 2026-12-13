@@ -60,7 +60,7 @@ function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");cl
 function speak(z){try{if(!("speechSynthesis"in window))throw 0;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(z);u.lang="zh-TW";u.rate=.85;
  const v=speechSynthesis.getVoices();const m=v.find(x=>/zh[-_]TW/i.test(x.lang))||v.find(x=>/^zh/i.test(x.lang));if(m)u.voice=m;speechSynthesis.speak(u);toast("🔊 Playing in Mandarin")}catch(e){toast("Audio not supported — show the card instead")}}
 const play='<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg>';
-function protOk(it,P=S){if(!P.protein.size)return true;const t=tags(it);
+function protOk(it,P=S){if(!P.protein.size)return true;const t=tags(it);if(![...LAND,...SEA].some(x=>t.has(x)))return true;
  return [...P.protein].some(p=>{const k=PROTEIN[p];if(k==="veg")return fit(it,null,"ovo");if(k==="seafood")return t.has("sea")||t.has("shellfish");return t.has(k)})}
 function safe(it,r,P=S){if(P.spice==="Not spicy"&&heat(it)>0)return false;if(P.spice==="A little"&&heat(it)>1)return false;if([...P.alg].some(a=>tags(it).has(a)))return false;const o=parseNote(P.note);if(avoidHits(it,o).length)return false;if(o.budget&&price(it)>o.budget)return false;return [...P.diet].every(d=>fit(it,r,d))}
 function matches(r,P=S){if(P.cuisine.size&&!P.cuisine.has(r.cuisine))return[];const o=parseNote(P.note);if(o.walk&&r.walk>o.walk)return[];return all(r).filter(it=>safe(it,r,P)&&protOk(it,P))}
