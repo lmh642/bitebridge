@@ -1,7 +1,7 @@
-/* BiteBridge — real, zoomable map (Leaflet + OpenStreetMap / CARTO light tiles)
- * Zoomed out: small dots. Zoomed in (>= NEAR_ZOOM): fork icon + shop name.
- * To fix a coordinate: Google Maps → right-click the shop → click the numbers at the top.
- * If Leaflet can't load (no internet), the app falls back to the old drawn map.
+/* BiteBridge — real, zoomable map (Leaflet + OpenStreetMap light-styled tiles)
+- Zoomed out: small dots. Zoomed in (>= NEAR_ZOOM): fork icon + shop name.
+- To fix a coordinate: Google Maps → right-click the shop → click the numbers at the top.
+- If Leaflet can't load (no internet), the app falls back to the old drawn map.
  */
 const COORDS = {
   nccu:       [24.9868, 121.5763],                      // NCCU campus
@@ -17,9 +17,10 @@ const NEAR_ZOOM = 17;
 
 const FORK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#3D5E3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 1-3 4-3 7h3v11"/></svg>';
 
-/* Marker styles */
+/* Marker & Map styles */
 document.head.insertAdjacentHTML("beforeend", `<style>
-#leafmap{z-index:1;height:300px;width:100%}
+#leafmap{z-index:1;height:300px;width:100%;background:#f4f4f2}
+#leafmap .leaflet-tile-pane{filter:grayscale(100%) opacity(0.55) contrast(0.95)}
 .leaflet-control-attribution svg{display:none}
 .bb-pin{position:relative;width:0;height:0}
 .bb-hit{position:absolute;left:-16px;top:-16px;width:32px;height:32px;cursor:pointer}
@@ -30,7 +31,7 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .bb-near .bb-dot{display:none}
 .bb-near .bb-ic{display:flex}
 .bb-near .bb-name{display:block}
-.bb-school{transform:translate(-50%,-50%);white-space:nowrap;background:#3D5E3A;color:#fff;border-radius:999px;padding:3px 10px;font:600 11px Inter,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.bb-school{transform:translate(-50%,-50%);white-space:nowrap;background:#3D5E3A !important;color:#fff !important;border-radius:999px;padding:3px 10px;font:600 11px Inter,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 </style>`);
 
 let bbMap = null;
@@ -44,8 +45,9 @@ function initMap() {
 
   bbMap = window.L.map(el, { maxZoom: 19 }).setView(COORDS.nccu, 16);
   bbMap.attributionControl.setPrefix(false);
-  window.L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-    subdomains: "abcd", maxZoom: 20, attribution: "© OpenStreetMap © CARTO"
+  window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "© OpenStreetMap"
   }).addTo(bbMap);
 
   const icon = html => window.L.divIcon({ className: "", html, iconSize: [0, 0] });
