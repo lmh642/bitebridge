@@ -1,7 +1,6 @@
-/* BiteBridge — real, zoomable map (Leaflet + OpenStreetMap light-styled tiles)
+/* BiteBridge — Clean, zoomable vector map (MapLibre GL + OpenFreeMap Positron)
+- Removes cluttered house numbers & built-in POI icons so your restaurant pins stand out.
 - Zoomed out: small dots. Zoomed in (>= NEAR_ZOOM): fork icon + shop name.
-- To fix a coordinate: Google Maps → right-click the shop → click the numbers at the top.
-- If Leaflet can't load (no internet), the app falls back to the old drawn map.
  */
 const COORDS = {
   nccu:       [24.9868, 121.5763],                      // NCCU campus
@@ -13,66 +12,135 @@ const COORDS = {
 /* 焿大王和火鍋店只差約 7 公尺：放大時把兩個圖示往左右推開 (px) */
 const NUDGE = { gengdawang: -55, hotpot: 55 };
 /* 放大到這個層級才顯示叉子圖示和店名 */
-const NEAR_ZOOM = 17;
+const NEAR_ZOOM = 16.5;
 
 const FORK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#3D5E3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 1-3 4-3 7h3v11"/></svg>';
 
 /* Marker & Map styles */
 document.head.insertAdjacentHTML("beforeend", `<style>
-#leafmap{z-index:1;height:300px;width:100%;background:#f4f4f2}
-#leafmap .leaflet-tile-pane{filter:grayscale(100%) opacity(0.55) contrast(0.95)}
-.leaflet-control-attribution svg{display:none}
-.bb-pin{position:relative;width:0;height:0}
-.bb-hit{position:absolute;left:-16px;top:-16px;width:32px;height:32px;cursor:pointer}
-.bb-dot{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:#3D5E3A;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
-.bb-ic,.bb-name{display:none;position:absolute;left:0;transform:translateX(calc(-50% + var(--dx,0px)));cursor:pointer}
-.bb-ic{top:-19px;width:38px;height:38px;border-radius:50%;background:#fff;border:2.5px solid #3D5E3A;box-shadow:0 2px 6px rgba(0,0,0,.3);align-items:center;justify-content:center}
-.bb-name{top:24px;white-space:nowrap;background:#F5EFE3;border:1.5px solid #3A2E28;border-radius:999px;padding:3px 10px;font:600 11px Inter,sans-serif;color:#1E2A1E}
+#leafmap{z-index:1;height:300px;width:100%;background:#F7F5F0;position:relative;overflow:hidden}
+#leafmap .maplibregl-ctrl-attrib{font-size:10px;background:rgba(255,255,255,0.65);padding:0 5px;border-radius:4px}
+#leafmap .maplibregl-ctrl-top-left{top:8px;left:8px}
+#leafmap .maplibregl-ctrl-group{border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.15);border:1px solid rgba(58,46,40,.15)}
+.bb-pin{position:relative;width:0;height:0;cursor:pointer}
+.bb-hit{position:absolute;left:-18px;top:-18px;width:36px;height:36px}
+.bb-dot{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:#3D5E3A;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.bb-ic,.bb-name{display:none;position:absolute;left:0;transform:translateX(calc(-50% + var(--dx,0px)))}
+.bb-ic{top:-19px;width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid #3D5E3A;box-shadow:0 2px 6px rgba(0,0,0,.22);align-items:center;justify-content:center}
+.bb-name{top:23px;white-space:nowrap;background:#F5EFE3;border:1.5px solid #3A2E28;border-radius:999px;padding:2px 10px;font:600 11px Inter,sans-serif;color:#1E2A1E;box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .bb-near .bb-dot{display:none}
 .bb-near .bb-ic{display:flex}
 .bb-near .bb-name{display:block}
-.bb-school{transform:translate(-50%,-50%);white-space:nowrap;background:#3D5E3A !important;color:#fff !important;border-radius:999px;padding:3px 10px;font:600 11px Inter,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.bb-school{display:inline-block;width:max-content;white-space:nowrap;background:#3D5E3A;color:#fff;border:1.5px solid #fff;border-radius:999px;padding:4px 12px;font:600 11px Inter,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 </style>`);
 
 let bbMap = null;
+let mlLoading = null;
+
+function loadMapLibre() {
+  if (window.maplibregl) return Promise.resolve();
+  if (mlLoading) return mlLoading;
+  mlLoading = new Promise((resolve, reject) => {
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";
+    document.head.appendChild(css);
+
+    const js = document.createElement("script");
+    js.src = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";
+    js.onload = resolve;
+    js.onerror = reject;
+    document.head.appendChild(js);
+  });
+  return mlLoading;
+}
+
 function initMap() {
   const el = document.getElementById("leafmap");
-  if (!el || !window.L || !window.L.map) return;
-  if (bbMap) { bbMap.remove(); bbMap = null; }
+  if (!el) return;
 
-  // Same list and order as the restaurant cards
-  const list = R.map(r => ({ r, m: matches(r) })).filter(x => x.m.length).sort((a, b) => b.m.length - a.m.length);
+  loadMapLibre().then(() => {
+    if (bbMap) { bbMap.remove(); bbMap = null; }
+    el.innerHTML = "";
 
-  bbMap = window.L.map(el, { maxZoom: 19 }).setView(COORDS.nccu, 16);
-  bbMap.attributionControl.setPrefix(false);
-  window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: "© OpenStreetMap"
-  }).addTo(bbMap);
+    const list = R.map(r => ({ r, m: matches(r) }))
+                  .filter(x => x.m.length)
+                  .sort((a, b) => b.m.length - a.m.length);
 
-  const icon = html => window.L.divIcon({ className: "", html, iconSize: [0, 0] });
-  window.L.marker(COORDS.nccu, { icon: icon('<div class="bb-school">🎓 NCCU</div>'), keyboard: false, interactive: false }).addTo(bbMap);
+    // 使用免費免 Key 的 OpenFreeMap Positron 極簡白灰向量樣式
+    bbMap = new window.maplibregl.Map({
+      container: el,
+      style: "https://tiles.openfreemap.org/styles/positron",
+      center: [COORDS.nccu[1], COORDS.nccu[0]], // MapLibre 為 [經度, 緯度]
+      zoom: 15.5,
+      maxZoom: 19,
+      attributionControl: false
+    });
 
-  const pts = [COORDS.nccu];
-  list.forEach(({ r }) => {
-    const c = COORDS[r.id];
-    if (!c) return;
-    pts.push(c);
-    const html = `<div class="bb-pin" style="--dx:${NUDGE[r.id] || 0}px"><div class="bb-hit"></div><div class="bb-dot"></div><div class="bb-ic">${FORK}</div><div class="bb-name">${r.en}</div></div>`;
-    window.L.marker(c, { icon: icon(html) })
-      .addTo(bbMap)
-      .on("click", () => {           // tap a pin → jump to its restaurant card
+    bbMap.addControl(new window.maplibregl.NavigationControl({ showCompass: false }), "top-left");
+    bbMap.addControl(new window.maplibregl.AttributionControl({ compact: true }), "bottom-right");
+
+    bbMap.on("load", () => {
+      // 隱藏底圖上所有雜亂的門牌號碼、內建餐廳/商店圖示，只保留路名與乾淨建築
+      const style = bbMap.getStyle();
+      if (style && style.layers) {
+        style.layers.forEach(layer => {
+          const id = layer.id.toLowerCase();
+          if (id.includes("poi") || id.includes("housenumber") || id.includes("building-number")) {
+            bbMap.setLayoutProperty(layer.id, "visibility", "none");
+          }
+          // 微調建築物顏色為淡暖米色，貼近參考圖質感
+          if (layer.type === "fill" && id.includes("building")) {
+            bbMap.setPaintProperty(layer.id, "fill-color", "#EBE7DF");
+            bbMap.setPaintProperty(layer.id, "fill-opacity", 0.85);
+          }
+        });
+      }
+    });
+
+    // 政大校園標籤
+    const schoolEl = document.createElement("div");
+    schoolEl.className = "bb-school";
+    schoolEl.textContent = "🎓 NCCU";
+    new window.maplibregl.Marker({ element: schoolEl, anchor: "center" })
+      .setLngLat([COORDS.nccu[1], COORDS.nccu[0]])
+      .addTo(bbMap);
+
+    const bounds = new window.maplibregl.LngLatBounds();
+    bounds.extend([COORDS.nccu[1], COORDS.nccu[0]]);
+
+    list.forEach(({ r }) => {
+      const c = COORDS[r.id];
+      if (!c) return;
+      const lngLat = [c[1], c[0]];
+      bounds.extend(lngLat);
+
+      const pinEl = document.createElement("div");
+      pinEl.className = "bb-pin";
+      pinEl.style.setProperty("--dx", (NUDGE[r.id] || 0) + "px");
+      pinEl.innerHTML = `<div class="bb-hit"></div><div class="bb-dot"></div><div class="bb-ic">${FORK}</div><div class="bb-name">${r.en}</div>`;
+
+      pinEl.addEventListener("click", () => {
         const card = document.getElementById("rc-" + r.id);
         if (!card) return;
         card.scrollIntoView({ behavior: "smooth", block: "start" });
         card.classList.add("hl");
         setTimeout(() => card.classList.remove("hl"), 1400);
       });
-  });
 
-  if (pts.length > 1) bbMap.fitBounds(pts, { padding: [40, 40], maxZoom: 16 });
-  const upd = () => el.classList.toggle("bb-near", bbMap.getZoom() >= NEAR_ZOOM);
-  bbMap.on("zoomend", upd);
-  upd();
-  setTimeout(() => bbMap && bbMap.invalidateSize(), 60);
+      new window.maplibregl.Marker({ element: pinEl, anchor: "center" })
+        .setLngLat(lngLat)
+        .addTo(bbMap);
+    });
+
+    if (list.length > 0) {
+      bbMap.fitBounds(bounds, { padding: 45, maxZoom: 16, duration: 0 });
+    }
+
+    const upd = () => el.classList.toggle("bb-near", bbMap.getZoom() >= NEAR_ZOOM);
+    bbMap.on("zoom", upd);
+    upd();
+  }).catch(() => {
+    // 若離線無法載入時維持原本預設行為
+  });
 }
