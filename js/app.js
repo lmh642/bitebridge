@@ -11,7 +11,7 @@ function fit(it,r,d){const t=tags(it),has=a=>a.some(x=>t.has(x));
  if(d==="pesc")return!has([...LAND,"gelatin","blood"]);
  if(d==="halal"){if(has(["pork","blood","alcohol","gelatin"]))return false;if(has(["beef","lamb","chicken"])&&!r.halal)return false;return true;}}
 const algOf=it=>{const t=tags(it);return ALG.filter(a=>t.has(a.id))};
-
+const heat=it=>{const n=(it.en.match(/\u{1F336}/gu)||[]).length;return Math.max(n,it.ing.some(i=>/chili|sichuan pepper|kimchi/.test(i))?1:0)};
 
 /* ===== Notes understanding: ingredients · budget · distance ===== */
 function parseNote(raw){
@@ -62,7 +62,7 @@ function speak(z){try{if(!("speechSynthesis"in window))throw 0;speechSynthesis.c
 const play='<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg>';
 function protOk(it,P=S){if(!P.protein.size)return true;const t=tags(it);
  return [...P.protein].some(p=>{const k=PROTEIN[p];if(k==="veg")return fit(it,null,"ovo");if(k==="seafood")return t.has("sea")||t.has("shellfish");return t.has(k)})}
-function safe(it,r,P=S){if([...P.alg].some(a=>tags(it).has(a)))return false;const o=parseNote(P.note);if(avoidHits(it,o).length)return false;if(o.budget&&price(it)>o.budget)return false;return [...P.diet].every(d=>fit(it,r,d))}
+function safe(it,r,P=S){if(P.spice==="Not spicy"&&heat(it)>0)return false;if(P.spice==="A little"&&heat(it)>1)return false;if([...P.alg].some(a=>tags(it).has(a)))return false;const o=parseNote(P.note);if(avoidHits(it,o).length)return false;if(o.budget&&price(it)>o.budget)return false;return [...P.diet].every(d=>fit(it,r,d))}
 function matches(r,P=S){if(P.cuisine.size&&!P.cuisine.has(r.cuisine))return[];const o=parseNote(P.note);if(o.walk&&r.walk>o.walk)return[];return all(r).filter(it=>safe(it,r,P)&&protOk(it,P))}
 function sign(r,h){return `<div class="board" style="background:${r.sign.bg};color:${r.sign.fg}"><b class="zh">${r.zh}</b><small>${r.sub}</small></div>`}
 function prog(n){$("#prog").innerHTML=[1,2,3,4].map(i=>`<s class="${i===n?"on":""}"></s>`).join("")+`&nbsp;${n}/4`}
@@ -131,7 +131,7 @@ function vList(){
 /* ===== 3. English menu ===== */
 function itemCard(it,r,P){const hit=algOf(it).filter(a=>P.alg.has(a.id));const nd=[...P.diet].filter(x=>!fit(it,r,x)).map(x=>DIET.find(y=>y.id===x).name);
  const no=parseNote(P.note),av=avoidHits(it,no);
- const w=[hit.length?`Contains your allergen: ${hit.map(h=>h.name).join(", ")}`:"",nd.length?`Not ${nd.join(" / ")}`:"",av.length?`Has ${av.map(a=>a.w).join(", ")} (your note)`:"",no.budget&&price(it)>no.budget?`Over your NT$${no.budget} budget`:""].filter(Boolean).join(" · ");
+ const w=[hit.length?`Contains your allergen: ${hit.map(h=>h.name).join(", ")}`:"",nd.length?`Not ${nd.join(" / ")}`:"",av.length?`Has ${av.map(a=>a.w).join(", ")} (your note)`:"",no.budget&&price(it)>no.budget?`Over your NT$${no.budget} budget`:"",(P.spice==="Not spicy"&&heat(it)>0)||(P.spice==="A little"&&heat(it)>1)?"Too spicy for you":""].filter(Boolean).join(" · ");
  return `<div class="item ${w?"flag":""}">${it.must?`<span class="must">必吃</span>`:""}<div class="photo" style="background:${it.bg}">${it.e}<span class="unit zh">${it.u}</span></div>
    <div class="it"><h4>${esc(it.en)}</h4><div class="cz"><span class="zh">${it.zh}</span> <i>(${it.py})</i></div>
    <div class="pr">${it.pr}, Ingredients:</div><div class="ing">${esc(it.ing.join(", "))}</div>${algRow(it,P)}${w?`<div class="yw">⚠ Doesn't fit you: ${esc(w)}</div>`:""}</div></div>`}
