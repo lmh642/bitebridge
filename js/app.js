@@ -118,7 +118,7 @@ function vList(){
   <path d="M150 94v12" stroke="#3D5E3A" stroke-width="2"/><rect x="138" y="100" width="24" height="8" rx="2" fill="#3D5E3A"/><text x="150" y="106" text-anchor="middle" font-size="5.5" fill="#fff" font-family="Inter">GATE</text>
   ${R.map((r,i)=>ids.has(r.id)?`<g class="pin" data-pin="${r.id}"><path d="M${r.x} ${r.y}c-9 0-14-7-14-13a14 14 0 0 1 28 0c0 6-5 13-14 13z" transform="translate(0 -6)" fill="#3D5E3A" stroke="#fff" stroke-width="2"/><text x="${r.x}" y="${r.y-15}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="Inter">${L.findIndex(x=>x.r.id===r.id)+1}</text><rect x="${r.x+12}" y="${r.y-30}" width="${r.en.length*4.6+10}" height="14" rx="7" fill="#fff" stroke="#D5D2C7"/><text x="${r.x+17}" y="${r.y-20}" font-size="8" font-weight="600" fill="#1E2A1E" font-family="Inter">${r.en}</text></g>`:"").join("")}
   <circle cx="150" cy="120" r="0"/></svg></div>`;
- return `<div class="eyebrow">Your lunch shortlist</div><h1>Find your next favorite.</h1>
+ return `<button class="back" data-go="pref">← Edit preferences</button><div class="eyebrow">Your lunch shortlist</div><h1>Find your next favorite.</h1>
  <p class="sub">Tap a card to see its menu, tap the photo to open Google Maps.</p>
  <div class="picked">${picked.map(p=>`<span class="chip on">${esc(p)}</span>`).join("")}<button class="edit" data-go="pref">Edit</button></div>
  ${S.note.trim()?`<div class="und" style="margin:-4px 0 10px">📝 ${undHTML(S).replace("We understood: ","")}</div>`:""}
@@ -172,7 +172,7 @@ async function translate(){const t=S.tr.text.trim();if(!t){toast("Type something
  catch(e){S.tr.err="Couldn't translate right now. Check your connection, or use a phrase below."}
  S.tr.busy=false;render(true)}
 function vSpeak(){const np=notePhrase(),tr=S.tr.res;const f=S.feat===-2&&tr?tr:S.feat===-1&&np?np:PHR[Math.max(0,S.feat)];
- return `<div class="eyebrow">A little language confidence</div><h1>Let's say it together.</h1>
+ return `${S.prev==="menu"&&S.rid?`<button class="back" data-go="menu">← Back to menu</button>`:""}<div class="eyebrow">A little language confidence</div><h1>Let's say it together.</h1>
  <p class="sub">Show a phrase to staff, or use the play control.</p>
  ${(()=>{const zhIn=S.tr.dir==="zh",a=zhIn?"中文":"English",b=zhIn?"English":"中文";return `<div class="trbox"><div class="gh"><b>Translator</b><div class="trdir"><span>${a}</span><button class="swap" data-act="swap" aria-label="Switch translation direction">⇄</button><span>${b}</span></div></div>
   <textarea id="trin" maxlength="200" placeholder="${zhIn?"請輸入中文，會翻譯成英文給客人看":"e.g. Can I have less rice, please?"}">${esc(S.tr.text)}</textarea>
@@ -209,7 +209,7 @@ function vMe(){
   ...[...PROF.diet].map(d=>{const x=DIET.find(y=>y.id===d);return x?`${x.icon} ${x.name}`:""}),
   ...[...PROF.alg].map(a=>{const x=ALG.find(y=>y.id===a);return x?`${x.icon} No ${x.name.toLowerCase()}`:""})
  ].filter(Boolean);
- return `<div class="eyebrow">Your profile</div><h1>My food profile</h1>
+ return `${S.prev==="today"?`<button class="back" data-go="today">← Back to today's picks</button>`:""}<div class="eyebrow">Your profile</div><h1>My food profile</h1>
  <div class="pcard"><span class="av">🙂</span><div style="flex:1"><input id="pname" placeholder="Your name" value="${esc(PROF.name)}"><small>Saved on this device · used for “Pick for me”</small></div></div>
  <div class="half">Saved allergies &amp; restrictions</div>
  ${saved.length
@@ -231,7 +231,7 @@ function render(keep){const b=$("#body"),st=b.scrollTop;
  document.querySelectorAll("textarea.note").forEach(n=>n.oninput=e=>{const P=n.dataset.o==="prof"?PROF:S;P.note=e.target.value;if(P===PROF)saveProf();const u=document.getElementById("und-"+n.dataset.o);if(u)u.innerHTML=undHTML(P)});
  const pn=$("#pname");if(pn)pn.oninput=e=>{PROF.name=e.target.value;saveProf()};
  const ti=$("#trin");if(ti){ti.oninput=e=>{S.tr.text=e.target.value};ti.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();translate()}}}}
-function go(v){S.view=v;render()}
+function go(v){if(v!==S.view)S.prev=S.view;S.view=v;render()}
 
 document.addEventListener("click",e=>{
  const pin=e.target.closest("[data-pin]");if(pin){const c=$("#rc-"+pin.dataset.pin);c.scrollIntoView({behavior:"smooth",block:"start"});c.classList.add("hl");setTimeout(()=>c.classList.remove("hl"),1400);return}
