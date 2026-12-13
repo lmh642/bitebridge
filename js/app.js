@@ -131,7 +131,7 @@ function vList(){
 /* ===== 3. English menu ===== */
 function itemCard(it,r,P){const hit=algOf(it).filter(a=>P.alg.has(a.id));const nd=[...P.diet].filter(x=>!fit(it,r,x)).map(x=>DIET.find(y=>y.id===x).name);
  const no=parseNote(P.note),av=avoidHits(it,no);
- const w=[hit.length?`Contains your allergen: ${hit.map(h=>h.name).join(", ")}`:"",nd.length?`Not ${nd.join(" / ")}`:"",av.length?`Has ${av.map(a=>a.w).join(", ")} (your note)`:"",no.budget&&price(it)>no.budget?`Over your NT$${no.budget} budget`:"",(P.spice==="Not spicy"&&heat(it)>0)||(P.spice==="A little"&&heat(it)>1)?"Too spicy for you":""].filter(Boolean).join(" · ");
+ const w=[hit.length?`Contains your allergen: ${hit.map(h=>h.name).join(", ")}`:"",nd.length?`Not ${nd.join(" / ")}`:"",av.length?`Has ${av.map(a=>a.w).join(", ")} (your note)`:"",no.budget&&price(it)>no.budget?`Over your NT$${no.budget} budget`:"",(P.spice==="Not spicy"&&heat(it)>0)||(P.spice==="A little"&&heat(it)>1)?"Too spicy for you":"",P.protein.size&&!protOk(it,P)?"Not one of your protein picks":""].filter(Boolean).join(" · ");
  return `<div class="item ${w?"flag":""}">${it.must?`<span class="must">必吃</span>`:""}<div class="photo" style="background:${it.bg}">${it.e}<span class="unit zh">${it.u}</span></div>
    <div class="it"><h4>${esc(it.en)}</h4><div class="cz"><span class="zh">${it.zh}</span> <i>(${it.py})</i></div>
    <div class="pr">${it.pr}, Ingredients:</div><div class="ing">${esc(it.ing.join(", "))}</div>${algRow(it,P)}${w?`<div class="yw">⚠ Doesn't fit you: ${esc(w)}</div>`:""}</div></div>`}
@@ -144,6 +144,9 @@ function vMenu(){
  if(S.diet.has("halal")&&!r.halal)note+=`<div class="dnote warn"><span>⚠️</span><span><b>This store is not halal-certified.</b> Only dishes without pork, blood, alcohol or meat are listed; cookware may be shared with non-halal food.</span></div>`;
  const ok=new Set(matches(r)),must=S.mt==="must";
  const cats=r.cats.map(c=>({c:c.c,items:c.items.filter(it=>must?it.must:ok.has(it))})).filter(c=>c.items.length);
+ const hid=must?[]:all(r).filter(it=>!ok.has(it));
+const hidCats=r.cats.map(c=>({c:c.c,items:c.items.filter(it=>!ok.has(it))})).filter(c=>c.items.length);
+const hidHTML=!hid.length?"":`<button class="ghostbtn" data-act="showhidden">${S.sh?"Hide":"Show"} ${hid.length} hidden dish${hid.length>1?"es":""}</button>`+(S.sh?`<div class="dnote warn"><span>⚠️</span><span>These dishes don't fit your picks. The reason is shown on each one.</span></div>`+hidCats.map(c=>`<div class="cat">${c.c}</div>${c.items.map(it=>itemCard(it,r,S)).join("")}`).join(""):"");
  const seg=`<div class="dtabs mtabs"><button class="dtab ${must?"":"on"}" data-mt="menu">🍽️ Menu for you</button><button class="dtab ${must?"on":""}" data-mt="must">🔥 Must eat</button></div>`;
  if(must)note=`<div class="dnote"><span>‼️</span><span><b>Must eat:</b> the dishes this shop is known for. Shown even if they don't fit your picks; check the warnings.</span></div>`;
  return `<button class="back" data-go="${S.from}">← ${S.from==="today"?"Today's picks":"All restaurants"}</button>
@@ -153,7 +156,7 @@ function vMenu(){
  ${seg}<div class="mpanel">${note}
  ${cats.length?cats.map(c=>`<div class="cat">${c.c}</div>${c.items.map(it=>{
    return itemCard(it,r,S)}).join("")}`).join("")
- :must?`<div class="empty">Must-eat dishes for this shop are coming soon.</div>`:`<div class="empty">No dishes here fit your picks.<br>Try editing your preferences.</div>`}</div>
+  :must?`<div class="empty">Must-eat dishes for this shop are coming soon.</div>`:`<div class="empty">No dishes here fit your picks.<br>Try editing your preferences.</div>`}${hidHTML}</div>
  <p class="fine">Filters are a guide, not a guarantee. Always confirm ingredients and allergens with the restaurant.</p><div style="height:64px"></div>`}
 
 /* ===== 4. Audio help ===== */
@@ -256,9 +259,10 @@ document.addEventListener("click",e=>{
  if(d.act==="shuffle"){S.seed++;render();return}
  if(d.act==="useprof"){loadProfInto();go("list");return}
  if(d.go){if(d.go==="speak"&&S.view!=="speak")S.feat=notePhrase()?-1:(S.feat>0?S.feat:0);go(d.go);return}
- if(d.r){if(S.view==="today"||S.view==="me")loadProfInto();S.rid=d.r;S.tab="all";S.mt="menu";S.from=S.view==="today"?"today":"list";go("menu");return}
+ if(d.r){if(S.view==="today"||S.view==="me")loadProfInto();S.rid=d.r;S.tab="all";S.mt="menu";S.sh=false;S.from=S.view==="today"?"today":"list";go("menu");return}
  if(d.tab){S.tab=d.tab;render(true);return}
- if(d.mt){S.mt=d.mt;render(true);return}
+ if(d.mt){S.mt=d.mt;S.sh=false;render(true);return}  
+ if(d.act==="showhidden"){S.sh=!S.sh;render(true);return}
  if(d.feat!==undefined){S.feat=+d.feat;render();return}
  if(d.play!==undefined){speak(phr(+d.play).zh);return}
  if(d.act==="translate"){translate();return}
