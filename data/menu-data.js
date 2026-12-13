@@ -207,7 +207,7 @@ const R=[
     {en:"Muzha Baozhong Tea (hot)",zh:"熱木柵包種茶",py:"rè mùzhà bāozhǒngchá",pr:"$50/cup",e:"🍵",bg:"#DCEFD4",u:"一杯",ing:["baozhong tea"]},
     {en:"Muzha Tieguanyin Oolong (hot)",zh:"熱木柵鐵觀音茶",py:"rè mùzhà tiěguānyīnchá",pr:"$50/cup",e:"🍵",bg:"#E5EEDA",u:"一杯",ing:["tieguanyin oolong tea"]}]}
   ]},
-  {id:"hot thick soup",en:"Geng Da Wang",zh:"焿大王",sub:"Geng Da Wang · 政大店",desc:"Foreigner tip: try the chicken rice!",cuisine:"Taiwanese",walk:2,tags:"Rice · Noodles · Thick soup · Pork",
+  {id:"gengdawang",en:"Geng Da Wang",zh:"焿大王",sub:"Geng Da Wang · 政大店",desc:"Foreigner tip: try the chicken rice!",cuisine:"Taiwanese",walk:2,tags:"Rice · Noodles · Thick soup · Pork",
   sign:{bg:"#23234D",fg:"#e12f1bd4"},x:232,y:62,q:"焿大王 政大",
     cats:[
    {c:"Thick Soup 焿（湯）",items:[
