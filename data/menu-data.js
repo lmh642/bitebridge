@@ -22,7 +22,7 @@ const ALG=[
 /* ingredient → tags (used by app.js for diet & allergen filtering) */
 const ING={
  // Pork & pork-derived
- pork:["pork"],"pork belly":["pork"],"pork broth":["pork","broth"],lard:["pork"],
+ pork:["pork"],"pork belly":["pork"],"pork broth":["pork","broth"],"pork bone":["pork","broth"],lard:["pork"],
  "pork blood":["pork","blood"],gelatin:["pork","gelatin"],"pork floss":["pork"],
  "pork balls":["pork"],"minced pork sauce":["pork"],ham:["pork"],bacon:["pork"],
  "pork chop":["pork"],"pork sausage":["pork"],"minced pork":["pork"],
@@ -31,24 +31,29 @@ const ING={
  beef:["beef"],"beef broth":["beef","broth"],chicken:["chicken"],
  "chicken broth":["chicken","broth"],lamb:["lamb"],
  // Seafood & shellfish
- shrimp:["shellfish"],clams:["shellfish"],crab:["shellfish"],
+ shrimp:["shellfish"],clams:["shellfish"],crab:["shellfish"],shellfish:["shellfish"],
  "shrimp paste":["shellfish"],"dried shrimp":["shellfish"],
  squid:["sea"],fish:["sea"],salmon:["sea"],tuna:["sea"],
+ "bonito":["sea","broth"],"dried bonito":["sea","broth"],
  "bonito broth":["sea","broth"],"fish balls":["sea"],"fish paste":["sea"],
  cuttlefish:["sea"],"fish sauce":["sea"],
-  // "May contain" items: treated as present, to be safe
+ // "May contain" items: treated as present, to be safe
  "bread (may contain dairy)":["milk"],
  "dressing (may contain anchovy)":["sea"],
  "note: may be cooked in lard":["pork"],
  // Egg & dairy
  egg:["egg"],"egg noodles":["egg"],"century egg":["egg"],mayonnaise:["egg"],
  milk:["milk"],cheese:["milk"],butter:["milk"],cream:["milk"],
+ "non-dairy creamer (奶精)":["milk"],
  dairy:["milk"],"condensed milk":["milk"],
  // Nuts, honey & alcohol
  peanuts:["nuts"],"peanut sauce":["nuts"],"sesame & peanut sauce":["nuts"],
  "peanut butter":["nuts"],cashews:["nuts"],"tree nuts":["nuts"],
  "may contain cashews":["nuts"],honey:["honey"],
- "rice wine":["alcohol"],mirin:["alcohol"],"cooking wine":["alcohol"],alcohol:["alcohol"]
+ "rice wine":["alcohol"],mirin:["alcohol"],"cooking wine":["alcohol"],alcohol:["alcohol"],
+ // Other soup & ingredient tags
+ "angelica root powder (當歸粉)":["herbal"],gluten:["wheat"],wheat:["wheat"],
+ soy:["soy"],sesame:["sesame"],"vegan broth":[]
 };
 
 /* ===== Restaurants (prices & some ingredients are demo values) ===== */
@@ -59,18 +64,18 @@ const R=[
    {c:"Potstickers 鍋貼",items:[
     {en:"Original Potsticker",zh:"招牌鍋貼",must:1,py:"zhāopái guōtiē",pr:"$7/pc",e:"🥟",bg:"#F5E1B5",u:"一顆",ing:["pork","cabbage","scallion","wheat wrapper"]},
     {en:"Chive Potsticker",zh:"韭菜鍋貼",py:"jiǔcài guōtiē",pr:"$7/pc",e:"🥟",bg:"#E5EEDA",u:"一顆",ing:["pork","chives","wheat wrapper"]},
-    {en:"Spicy Korean Potsticker",zh:"韓式辣味鍋貼",must:1,py:"hánshì làwèi guōtiē",pr:"$7/pc",e:"🌶️",bg:"#F4CFC2",u:"一顆",ing:["pork","kimchi","chili","wheat wrapper"]}, // ⚠️ 泡菜有沒有魚露/蝦醬要確認
-    {en:"Curry Potsticker",zh:"咖哩鍋貼",must:1,py:"gālí guōtiē",pr:"$7/pc",e:"🥟",bg:"#F3D9A8",u:"一顆",ing:["pork","curry","onion","wheat wrapper"]}, // ⚠️ 咖哩是不是豬肉餡要確認
+    {en:"Spicy Korean Potsticker",zh:"韓式辣味鍋貼",must:1,py:"hánshì làwèi guōtiē",pr:"$7/pc",e:"🌶️",bg:"#F4CFC2",u:"一顆",ing:["pork","kimchi","chili","wheat wrapper"]},
+    {en:"Curry Potsticker",zh:"咖哩鍋貼",must:1,py:"gālí guōtiē",pr:"$7/pc",e:"🥟",bg:"#F3D9A8",u:"一顆",ing:["pork","curry","onion","wheat wrapper"]},
     {en:"Corn Potsticker",zh:"玉米鍋貼",py:"yùmǐ guōtiē",pr:"$7/pc",e:"🌽",bg:"#FBEFC4",u:"一顆",ing:["pork","corn","wheat wrapper"]},
-    {en:"Plant-based Potsticker",zh:"新蔬食鍋貼",py:"xīn shūshí guōtiē",pr:"$7.5/pc",e:"🥬",bg:"#DCEFD4",u:"一顆",ing:["cabbage","mushrooms","tofu","wheat wrapper"]}]}, // ⚠️ 蔬食餡料要確認（菜單標示素食）
+    {en:"Plant-based Potsticker",zh:"新蔬食鍋貼",py:"xīn shūshí guōtiē",pr:"$7.5/pc",e:"🥬",bg:"#DCEFD4",u:"一顆",ing:["cabbage","mushrooms","tofu","wheat wrapper"]}]},
    {c:"Dumplings 水餃",items:[
     {en:"Original Dumpling",zh:"招牌水餃",must:1,py:"zhāopái shuǐjiǎo",pr:"$7/pc",e:"🥟",bg:"#F5E1B5",u:"一顆",ing:["pork","cabbage","scallion","wheat wrapper"]},
     {en:"Chive Dumpling",zh:"韭菜水餃",py:"jiǔcài shuǐjiǎo",pr:"$7/pc",e:"🥟",bg:"#E5EEDA",u:"一顆",ing:["pork","chives","wheat wrapper"]},
-    {en:"Spicy Korean Dumpling",zh:"韓式辣味水餃",py:"hánshì làwèi shuǐjiǎo",pr:"$7/pc",e:"🌶️",bg:"#F4CFC2",u:"一顆",ing:["pork","kimchi","chili","wheat wrapper"]}, // ⚠️ 泡菜有沒有魚露/蝦醬要確認
-    {en:"Curry Dumpling",zh:"咖哩水餃",py:"gālí shuǐjiǎo",pr:"$7/pc",e:"🥟",bg:"#F3D9A8",u:"一顆",ing:["pork","curry","onion","wheat wrapper"]}, // ⚠️ 咖哩是不是豬肉餡要確認
+    {en:"Spicy Korean Dumpling",zh:"韓式辣味水餃",py:"hánshì làwèi shuǐjiǎo",pr:"$7/pc",e:"🌶️",bg:"#F4CFC2",u:"一顆",ing:["pork","kimchi","chili","wheat wrapper"]},
+    {en:"Curry Dumpling",zh:"咖哩水餃",py:"gālí shuǐjiǎo",pr:"$7/pc",e:"🥟",bg:"#F3D9A8",u:"一顆",ing:["pork","curry","onion","wheat wrapper"]},
     {en:"Corn Dumpling",zh:"玉米水餃",py:"yùmǐ shuǐjiǎo",pr:"$7/pc",e:"🌽",bg:"#FBEFC4",u:"一顆",ing:["pork","corn","wheat wrapper"]},
-    {en:"Plant-based Dumpling",zh:"新蔬食水餃",py:"xīn shūshí shuǐjiǎo",pr:"$7.5/pc",e:"🥬",bg:"#DCEFD4",u:"一顆",ing:["cabbage","mushrooms","tofu","wheat wrapper"]}, // ⚠️ 蔬食餡料要確認
-    {en:"Shrimp Dumpling",zh:"鮮蝦水餃",py:"xiānxiā shuǐjiǎo",pr:"$10.5/pc",e:"🍤",bg:"#F8DBCB",u:"一顆",ing:["shrimp","pork","cabbage","wheat wrapper"]}]}, // ⚠️ 有沒有豬肉要確認
+    {en:"Plant-based Dumpling",zh:"新蔬食水餃",py:"xīn shūshí shuǐjiǎo",pr:"$7.5/pc",e:"🥬",bg:"#DCEFD4",u:"一顆",ing:["cabbage","mushrooms","tofu","wheat wrapper"]},
+    {en:"Shrimp Dumpling",zh:"鮮蝦水餃",py:"xiānxiā shuǐjiǎo",pr:"$10.5/pc",e:"🍤",bg:"#F8DBCB",u:"一顆",ing:["shrimp","pork","cabbage","wheat wrapper"]}]},
    {c:"Dumplings in Soup 湯餃",items:[
     {en:"Dumplings in Hot & Sour Soup (8 pc)",zh:"酸辣湯餃",py:"suānlà tāngjiǎo",pr:"$90/bowl",e:"🍲",bg:"#F1D9C2",u:"一碗",ing:["pork","cabbage","wheat wrapper","tofu","egg","wood ear mushrooms","bamboo shoots","pork broth"]},
     {en:"Dumplings in Corn Soup (8 pc)",zh:"玉米湯餃",py:"yùmǐ tāngjiǎo",pr:"$90/bowl",e:"🌽",bg:"#FBF0CF",u:"一碗",ing:["pork","cabbage","wheat wrapper","corn","egg","milk","butter"]}]},
@@ -81,50 +86,52 @@ const R=[
     {en:"Braised Beef Soup (no noodles)",zh:"紅燒牛肉湯",py:"hóngshāo niúròu tāng",pr:"$158/bowl",e:"🍲",bg:"#F0D3BE",u:"一碗",ing:["beef","beef broth","soy sauce"]},
     {en:"Clear Beef Soup (no noodles)",zh:"清燉牛肉湯",py:"qīngdùn niúròu tāng",pr:"$158/bowl",e:"🍲",bg:"#F2EEE3",u:"一碗",ing:["beef","beef broth"]},
     {en:"Mala Spicy Beef Soup (no noodles)",zh:"麻辣牛肉湯",py:"málà niúròu tāng",pr:"$168/bowl",e:"🌶️",bg:"#F4CFC2",u:"一碗",ing:["beef","beef broth","chili","sichuan pepper"]},
-    {en:"Dumplings in Braised Beef Soup (8 pc)",zh:"紅燒牛湯餃",py:"hóngshāo niú tāngjiǎo",pr:"$120/bowl",e:"🥟",bg:"#F0D3BE",u:"一碗",ing:["pork","cabbage","wheat wrapper","beef broth","soy sauce"]}, // ⚠️ 湯裡有沒有牛肉塊要確認
+    {en:"Dumplings in Braised Beef Soup (8 pc)",zh:"紅燒牛湯餃",py:"hóngshāo niú tāngjiǎo",pr:"$120/bowl",e:"🥟",bg:"#F0D3BE",u:"一碗",ing:["pork","cabbage","wheat wrapper","beef broth","soy sauce"]},
     {en:"Dumplings in Mala Beef Soup (8 pc)",zh:"麻辣牛湯餃",py:"málà niú tāngjiǎo",pr:"$125/bowl",e:"🌶️",bg:"#F4CFC2",u:"一碗",ing:["pork","cabbage","wheat wrapper","beef broth","chili","sichuan pepper"]},
     {en:"Mini Wontons in Braised Beef Soup",zh:"紅燒牛湯珍珠餛飩",py:"hóngshāo niú tāng zhēnzhū húntun",pr:"$125/bowl",e:"🥣",bg:"#F0D3BE",u:"一碗",ing:["pork","wheat wrapper","beef broth","soy sauce"]},
     {en:"Mini Wontons in Mala Beef Soup",zh:"麻辣牛湯珍珠餛飩",py:"málà niú tāng zhēnzhū húntun",pr:"$130/bowl",e:"🌶️",bg:"#F4CFC2",u:"一碗",ing:["pork","wheat wrapper","beef broth","chili","sichuan pepper"]},
     {en:"Pork & Veggie Wontons in Braised Beef Soup",zh:"紅燒牛湯菜肉大餛飩",py:"hóngshāo niú tāng càiròu dà húntun",pr:"$125/bowl",e:"🥣",bg:"#F0D3BE",u:"一碗",ing:["pork","vegetables","wheat wrapper","beef broth","soy sauce"]},
     {en:"Pork & Veggie Wontons in Mala Beef Soup",zh:"麻辣牛湯菜肉大餛飩",py:"málà niú tāng càiròu dà húntun",pr:"$130/bowl",e:"🌶️",bg:"#F4CFC2",u:"一碗",ing:["pork","vegetables","wheat wrapper","beef broth","chili","sichuan pepper"]}]},
    {c:"Dry Noodles 乾麵",items:[
-    {en:"Classic Dry Noodles",zh:"古早味乾麵",py:"gǔzǎowèi gānmiàn",pr:"$45/bowl",e:"🍝",bg:"#F6E7BF",u:"一碗",ing:["wheat noodles","minced pork sauce","scallion"]}, // ⚠️ 醬料要確認
+    {en:"Classic Dry Noodles",zh:"古早味乾麵",py:"gǔzǎowèi gānmiàn",pr:"$45/bowl",e:"🍝",bg:"#F6E7BF",u:"一碗",ing:["wheat noodles","minced pork sauce","scallion"]},
     {en:"Sesame Dry Noodles",zh:"麻醬乾麵",py:"májiàng gānmiàn",pr:"$55/bowl",e:"🍝",bg:"#EADBC1",u:"一碗",ing:["wheat noodles","sesame & peanut sauce","cucumber","soy sauce"]},
-    {en:"Signature Spicy Dry Noodles (mildly spicy)",zh:"招牌乾麵（微辣）",must:1,py:"zhāopái gānmiàn (wēi là)",pr:"$55/bowl",e:"🌶️",bg:"#F4CFC2",u:"一碗",ing:["wheat noodles","chili sauce","soy sauce","scallion"]}]}, // ⚠️ 醬料要確認
+    {en:"Signature Spicy Dry Noodles (mildly spicy)",zh:"招牌乾麵（微辣）",must:1,py:"zhāopái gānmiàn (wēi là)",pr:"$55/bowl",e:"🌶️",bg:"#F4CFC2",u:"一碗",ing:["wheat noodles","chili sauce","soy sauce","scallion"]}]},
    {c:"Noodle Soups 湯麵",items:[
-    {en:"Classic Noodle Soup",zh:"古早味湯麵",py:"gǔzǎowèi tāngmiàn",pr:"$45/bowl",e:"🍜",bg:"#F6E7BF",u:"一碗",ing:["wheat noodles","pork broth","vegetables"]}, // ⚠️ 配料要確認
+    {en:"Classic Noodle Soup",zh:"古早味湯麵",py:"gǔzǎowèi tāngmiàn",pr:"$45/bowl",e:"🍜",bg:"#F6E7BF",u:"一碗",ing:["wheat noodles","pork broth","vegetables"]},
     {en:"Hot & Sour Noodle Soup",zh:"酸辣湯麵",py:"suānlà tāngmiàn",pr:"$55/bowl",e:"🍜",bg:"#F1D9C2",u:"一碗",ing:["wheat noodles","tofu","egg","wood ear mushrooms","bamboo shoots","pork broth"]},
     {en:"Mini Wonton Noodle Soup",zh:"珍珠餛飩湯麵",py:"zhēnzhū húntun tāngmiàn",pr:"$70/bowl",e:"🍜",bg:"#F2EEE3",u:"一碗",ing:["pork","wheat wrapper","wheat noodles","pork broth"]},
     {en:"Pork & Veggie Wonton Noodle Soup",zh:"菜肉大餛飩湯麵",py:"càiròu dà húntun tāngmiàn",pr:"$80/bowl",e:"🍜",bg:"#E5EEDA",u:"一碗",ing:["pork","vegetables","wheat wrapper","wheat noodles","pork broth"]},
     {en:"Hot & Sour Mini Wonton Noodle Soup",zh:"酸辣珍珠餛飩湯麵",py:"suānlà zhēnzhū húntun tāngmiàn",pr:"$80/bowl",e:"🍜",bg:"#F1D9C2",u:"一碗",ing:["pork","wheat wrapper","wheat noodles","tofu","egg","wood ear mushrooms","bamboo shoots","pork broth"]}]},
    {c:"Wontons 抄手",items:[
-    {en:"Mini Wontons in Chili Oil (8 pc)",zh:"紅油珍珠抄手",must:1,py:"hóngyóu zhēnzhū chāoshǒu",pr:"$60/8pc",e:"🌶️",bg:"#F4CFC2",u:"一份",ing:["pork","wheat wrapper","chili sauce","sesame","peanuts"]}, // ⚠️ 紅油有沒有花生要確認
+    {en:"Mini Wontons in Chili Oil (8 pc)",zh:"紅油珍珠抄手",must:1,py:"hóngyóu zhēnzhū chāoshǒu",pr:"$60/8pc",e:"🌶️",bg:"#F4CFC2",u:"一份",ing:["pork","wheat wrapper","chili sauce","sesame","peanuts"]},
     {en:"Pork & Veggie Wontons in Chili Oil (6 pc)",zh:"紅油菜肉大抄手",py:"hóngyóu càiròu dà chāoshǒu",pr:"$75/6pc",e:"🌶️",bg:"#F4CFC2",u:"一份",ing:["pork","vegetables","wheat wrapper","chili sauce","sesame","peanuts"]}]},
    {c:"Soups 湯品",items:[
     {en:"Hot & Sour Soup",zh:"酸辣湯",must:1,py:"suānlà tāng",pr:"$35/bowl",e:"🍲",bg:"#F1D9C2",u:"一碗",ing:["tofu","egg","wood ear mushrooms","bamboo shoots","pork broth"]},
-    {en:"Corn Soup",zh:"玉米濃湯",must:1,py:"yùmǐ nóngtāng",pr:"$35/bowl",e:"🥣",bg:"#FBF0CF",u:"一碗",ing:["corn","egg","milk","butter"]}, // ⚠️ 有沒有奶要確認
-    {en:"Fish & Cuttlefish Ball Soup",zh:"鱈魚花枝丸湯",py:"xuěyú huāzhī wán tāng",pr:"$35/bowl",e:"🍥",bg:"#DAE8F1",u:"一碗",ing:["fish balls","cuttlefish","celery"]}, // ⚠️ 品名看不太清楚，要確認
+    {en:"Corn Soup",zh:"玉米濃湯",must:1,py:"yùmǐ nóngtāng",pr:"$35/bowl",e:"🥣",bg:"#FBF0CF",u:"一碗",ing:["corn","egg","milk","butter"]},
+    {en:"Fish & Cuttlefish Ball Soup",zh:"鱈魚花枝丸湯",py:"xuěyú huāzhī wán tāng",pr:"$35/bowl",e:"🍥",bg:"#DAE8F1",u:"一碗",ing:["fish balls","cuttlefish","celery"]},
     {en:"Mini Wonton Soup",zh:"珍珠餛飩湯",py:"zhēnzhū húntun tāng",pr:"$50/bowl",e:"🥣",bg:"#F2EEE3",u:"一碗",ing:["pork","wheat wrapper","pork broth"]},
     {en:"Pork & Veggie Wonton Soup",zh:"菜肉大餛飩湯",py:"càiròu dà húntun tāng",pr:"$60/bowl",e:"🥣",bg:"#E5EEDA",u:"一碗",ing:["pork","vegetables","wheat wrapper","pork broth"]}]},
    {c:"Drinks & Sides 飲品・小菜",items:[
     {en:"Soy Milk",zh:"豆漿",py:"dòujiāng",pr:"$20/cup",e:"🥤",bg:"#F2EEE3",u:"一杯",ing:["soybeans","sugar"]},
     {en:"Braised Egg",zh:"滷蛋",py:"lǔdàn",pr:"$15",e:"🥚",bg:"#FBEEB8",u:"一個",ing:["egg","braising sauce"]},
     {en:"Golden Kimchi (pickled cabbage)",zh:"黃金泡菜",py:"huángjīn pàocài",pr:"$30",e:"🥬",bg:"#FBEFC4",u:"一份",ing:["cabbage","carrot","chili","garlic"]},
-    {en:"Blanched Greens",zh:"燙青菜",py:"tàng qīngcài",pr:"$35",e:"🥬",bg:"#DDEBD3",u:"一份",ing:["vegetables","garlic","soy sauce"]}]} // ⚠️ 有沒有淋肉燥要確認
+    {en:"Blanched Greens",zh:"燙青菜",py:"tàng qīngcài",pr:"$35",e:"🥬",bg:"#DDEBD3",u:"一份",ing:["vegetables","garlic","soy sauce"]}]}
   ]},
- {id:"hotpot",en:"Fantastic Roast Pot",zh:"花漾夯夯鍋",sub:"FANTASTIC ROAST POT",desc:"Friendly serving staff, cash only, NCCU discount",cuisine:"Hot pot",walk:6,tags:"Noodles · Vegetable buffet",
+ {id:"hotpot",en:"Fantastic Roast Pot",zh:"花漾夯夯鍋",sub:"FANTASTIC ROAST POT",desc:"Friendly serving staff, cash only, NCCU discount",cuisine:"Hot pot",walk:6,tags:"Soup bases · Hot pot · Customizable",
   sign:{bg:"#F2C21B",fg:"#7B1F12"},x:120,y:52,q:"花漾夯夯鍋 政大",
   cats:[
-   {c:"Hot Pots 個人鍋",items:[
-    {en:"Pork Belly Hot Pot",zh:"梅花豬鍋",py:"méihuā zhū guō",pr:"$180/pot",e:"🍲",bg:"#F2D6C6",u:"一鍋",ing:["pork belly","cabbage","tofu","pork broth","fish balls"]},
-    {en:"Beef Hot Pot",zh:"牛肉鍋",py:"niúròu guō",pr:"$200/pot",e:"🥩",bg:"#EED0C0",u:"一鍋",ing:["beef","cabbage","tofu","beef broth","corn"]},
-    {en:"Seafood Hot Pot",zh:"海鮮鍋",py:"hǎixiān guō",pr:"$230/pot",e:"🦀",bg:"#F6CDBF",u:"一鍋",ing:["shrimp","clams","fish","cabbage","tofu","bonito broth"]},
-    {en:"Milk Hot Pot (Fish)",zh:"牛奶魚片鍋",py:"niúnǎi yúpiàn guō",pr:"$210/pot",e:"🥛",bg:"#F3F0EA",u:"一鍋",ing:["fish","milk","cheese","cabbage","corn"]},
-    {en:"Vegetable Kelp Hot Pot",zh:"昆布蔬菜鍋",py:"kūnbù shūcài guō",pr:"$170/pot",e:"🥬",bg:"#DDEBD3",u:"一鍋",ing:["kelp broth","tofu","mushrooms","cabbage","corn","pumpkin"]},
-    {en:"Tomato Egg Hot Pot",zh:"番茄蛋鍋",py:"fānqié dàn guō",pr:"$170/pot",e:"🍅",bg:"#F7D3C4",u:"一鍋",ing:["tomato","egg","tofu","cabbage","kelp broth"]}]},
-   {c:"Add-ons 加點",items:[
-    {en:"Instant Noodles",zh:"王子麵",py:"wángzǐ miàn",pr:"$15",e:"🍜",bg:"#F6E7BF",u:"一份",ing:["wheat noodles"]},
-    {en:"Rice (free refill)",zh:"白飯",py:"báifàn",pr:"Free",e:"🍚",bg:"#F2EEE3",u:"一碗",ing:["rice"]}]}
+   {c:"Soup Bases 湯底",items:[
+    {en:"Spicy Milk Hot Pot 🌶️",zh:"麻辣牛奶鍋",must:1,py:"málà niúnǎi guō",pr:"$88/pot",e:"🥛",bg:"#F4CFC2",u:"一鍋",ing:["chili","soy","gluten","sesame","non-dairy creamer (奶精)","pork broth","lard","fish","shellfish"]},
+    {en:"Truffle Milk Hot Pot",zh:"松露牛奶鍋",py:"sōnglù niúnǎi guō",pr:"$88/pot",e:"🍄",bg:"#F3F0EA",u:"一鍋",ing:["non-dairy creamer (奶精)","pork broth","lard","soy","fish","shellfish"]},
+    {en:"Sukiyaki Hot Pot",zh:"京都壽喜鍋",must:1,py:"jīngdū shòuxǐ guō",pr:"$88/pot",e:"🍲",bg:"#EADBC1",u:"一鍋",ing:["fish","soy","wheat"]},
+    {en:"Garlic Clam Hot Pot",zh:"蒜香蛤蜊鍋",py:"suànxiāng gélì guō",pr:"$88/pot",e:"🐚",bg:"#DAE8F1",u:"一鍋",ing:["clams","garlic","dried bonito"]},
+    {en:"Japanese Kombu Hot Pot",zh:"和風昆布鍋",py:"héfēng kūnbù guō",pr:"$38/pot",e:"🌊",bg:"#E5EEDA",u:"一鍋",ing:["fish","lard","pork bone","soy","wheat"]},
+    {en:"Herb-Flavored Hot Pot",zh:"藥膳養生鍋",py:"yàoshàn yǎngshēng guō",pr:"$38/pot",e:"🌿",bg:"#EFE3CB",u:"一鍋",ing:["pork","angelica root powder (當歸粉)","soy","wheat"]},
+    {en:"Korean Kimchi Hot Pot 🌶️",zh:"韓式泡菜鍋",py:"hánshì pàocài guō",pr:"$38/pot",e:"🥬",bg:"#F4CFC2",u:"一鍋",ing:["soy","fish","kimchi"]},
+    {en:"Spicy Hot Pot 🌶️",zh:"上癮麻辣鍋",must:1,py:"shàngyǐn málà guō",pr:"$38/pot",e:"🌶️",bg:"#F4CFC2",u:"一鍋",ing:["chili","soy","gluten","sesame"]},
+    {en:"Sichuan Green Peppercorns Spicy Hot Pot 🌶️",zh:"青花椒麻鍋",py:"qīnghuājiāo má guō",pr:"$38/pot",e:"🌶️",bg:"#F4CFC2",u:"一鍋",ing:["chicken","soy","gluten","sesame","sichuan pepper"]},
+    {en:"Dried Bonito Hot Pot",zh:"花漾涮涮鍋",py:"huāyàng shuànshuànguō",pr:"$0/pot",e:"🍲",bg:"#F2EEE3",u:"一鍋",ing:["dried bonito"]},
+    {en:"Vegan Vegetable Hot Pot",zh:"素食蔬菜鍋",must:1,py:"sùshí shūcài guō",pr:"$0/pot",e:"🌱",bg:"#DCEFD4",u:"一鍋",ing:["vegan broth"]}]}
   ]},
  {id:"woodink",en:"Wood Ink",zh:"木硯",sub:"WOOD INK · 政大早午餐",desc:"Popular NCCU brunch spot, egg pancakes, toast & fried rice",cuisine:"Taiwanese",walk:3,tags:"Egg Pancakes · Toast · Burgers · Fried Rice · Vegetarian-friendly",
   sign:{bg:"#3B2A20",fg:"#F5E6D3"},x:165,y:58,q:"Wood Ink 木硯 政大",
@@ -211,11 +218,11 @@ const R=[
     {en:"Muzha Baozhong Tea (hot)",zh:"熱木柵包種茶",py:"rè mùzhà bāozhǒngchá",pr:"$50/cup",e:"🍵",bg:"#DCEFD4",u:"一杯",ing:["baozhong tea"]},
     {en:"Muzha Tieguanyin Oolong (hot)",zh:"熱木柵鐵觀音茶",py:"rè mùzhà tiěguānyīnchá",pr:"$50/cup",e:"🍵",bg:"#E5EEDA",u:"一杯",ing:["tieguanyin oolong tea"]}]}
   ]},
-  {id:"gengdawang",en:"Geng Da Wang",zh:"焿大王",sub:"Geng Da Wang · 政大店",desc:"Foreigner tip: try the chicken rice!",cuisine:"Taiwanese",walk:2,tags:"Rice · Noodles · Thick soup · Pork",
+ {id:"gengdawang",en:"Geng Da Wang",zh:"焿大王",sub:"Geng Da Wang · 政大店",desc:"Foreigner tip: try the chicken rice!",cuisine:"Taiwanese",walk:2,tags:"Rice · Noodles · Thick soup · Pork",
   sign:{bg:"#23234D",fg:"#e12f1bd4"},x:232,y:62,q:"焿大王 政大",
-    cats:[
+  cats:[
    {c:"Thick Soup 焿（湯）",items:[
-    {en:"Mixed Thick Soup",zh:"綜合焿",py:"zònghé gēng",pr:"$60/bowl",e:"🥣",bg:"#F1D9C2",u:"一碗",ing:["pork","squid","cuttlefish","fish paste","egg","bamboo shoots","cornstarch"]}, // ⚠️ 綜合裡面有哪幾種料，要再確認
+    {en:"Mixed Thick Soup",zh:"綜合焿",py:"zònghé gēng",pr:"$60/bowl",e:"🥣",bg:"#F1D9C2",u:"一碗",ing:["pork","squid","cuttlefish","fish paste","egg","bamboo shoots","cornstarch"]},
     {en:"Pork Thick Soup",zh:"肉焿",py:"ròu gēng",pr:"$55/bowl",e:"🥣",bg:"#F1D9C2",u:"一碗",ing:["pork","fish paste","egg","bamboo shoots","cornstarch"]},
     {en:"Cuttlefish Thick Soup",zh:"花枝焿",py:"huāzhī gēng",pr:"$55/bowl",e:"🦑",bg:"#F6E3D6",u:"一碗",ing:["cuttlefish","fish paste","egg","bamboo shoots","cornstarch"]},
     {en:"Squid Thick Soup",zh:"魷魚焿",py:"yóuyú gēng",pr:"$55/bowl",e:"🦑",bg:"#F6E3D6",u:"一碗",ing:["squid","egg","bamboo shoots","cornstarch"]},
@@ -229,23 +236,23 @@ const R=[
    {c:"Rice 飯類",items:[
     {en:"Pork Knuckle Rice",zh:"豬腳飯",py:"zhūjiǎo fàn",pr:"$115/bowl",e:"🍖",bg:"#F2D6C6",u:"一碗",ing:["pork","rice","braising sauce"]},
     {en:"Braised Pork Leg Rice (lean thigh)",zh:"知高飯",py:"zhīgāo fàn",pr:"$105/bowl",e:"🍖",bg:"#F2D6C6",u:"一碗",ing:["pork","rice","braising sauce"]},
-    {en:"Braised Chicken Bento",zh:"雞魯便當",py:"jī lǔ biàndāng",pr:"$90/box",e:"🍱",bg:"#F5E6C3",u:"一個",ing:["chicken","rice","braising sauce","vegetables"]}, // ⚠️ 便當配菜要確認
+    {en:"Braised Chicken Bento",zh:"雞魯便當",py:"jī lǔ biàndāng",pr:"$90/box",e:"🍱",bg:"#F5E6C3",u:"一個",ing:["chicken","rice","braising sauce","vegetables"]},
     {en:"Braised Pork Bento",zh:"魯肉便當",py:"lǔròu biàndāng",pr:"$75/box",e:"🍱",bg:"#F2D6C6",u:"一個",ing:["pork","rice","braising sauce","vegetables"]},
     {en:"Braised Shredded Chicken Rice",zh:"雞魯飯",must:1,py:"jī lǔ fàn",pr:"$40 S / $55 L",e:"🍚",bg:"#F5E6C3",u:"一碗",ing:["chicken","rice","braising sauce"]},
-    {en:"Chicken Rice",zh:"雞肉飯",must:1,py:"jīròu fàn",pr:"$35 S / $50 L",e:"🍚",bg:"#F5E6C3",u:"一碗",ing:["chicken","rice","braising sauce"]}, // ⚠️ 有沒有淋滷汁
+    {en:"Chicken Rice",zh:"雞肉飯",must:1,py:"jīròu fàn",pr:"$35 S / $50 L",e:"🍚",bg:"#F5E6C3",u:"一碗",ing:["chicken","rice","braising sauce"]},
     {en:"Braised Pork Rice",zh:"魯肉飯",py:"lǔròu fàn",pr:"$30 S / $45 L",e:"🍚",bg:"#F2D6C6",u:"一碗",ing:["pork","rice","braising sauce"]}]},
    {c:"Soups 湯類",items:[
     {en:"Pork Diaphragm Soup",zh:"肝連湯",py:"gānlián tāng",pr:"$50/bowl",e:"🍲",bg:"#F1D9C2",u:"一碗",ing:["pork","ginger","scallion"]},
     {en:"Pork Cheek Soup",zh:"嘴邊肉湯",py:"zuǐbiānròu tāng",pr:"$50/bowl",e:"🍲",bg:"#F1D9C2",u:"一碗",ing:["pork","ginger","scallion"]},
     {en:"Pork Intestine Soup",zh:"粉腸湯",py:"fěncháng tāng",pr:"$50/bowl",e:"🍲",bg:"#F1D9C2",u:"一碗",ing:["pork","ginger","scallion"]},
-    {en:"Daylily Soup",zh:"金針湯",py:"jīnzhēn tāng",pr:"$40/bowl",e:"🌼",bg:"#FBEFCB",u:"一碗",ing:["daylily","pork"]}, // ⚠️ 有沒有加肉絲
-    {en:"Pork Ball Soup",zh:"貢丸湯",must:1,py:"gòngwán tāng",pr:"$35/bowl",e:"🍡",bg:"#EFE3CB",u:"一碗",ing:["pork balls","celery"]}]}, // ⚠️ 配料要確認
+    {en:"Daylily Soup",zh:"金針湯",py:"jīnzhēn tāng",pr:"$40/bowl",e:"🌼",bg:"#FBEFCB",u:"一碗",ing:["daylily","pork"]},
+    {en:"Pork Ball Soup",zh:"貢丸湯",must:1,py:"gòngwán tāng",pr:"$35/bowl",e:"🍡",bg:"#EFE3CB",u:"一碗",ing:["pork balls","celery"]}]},
    {c:"Noodle Soups & Dry Noodles 湯麵・乾麵",items:[
     {en:"Pork Ball Soup with Yellow Noodles",zh:"貢丸湯油麵",py:"gòngwán tāng yóumiàn",pr:"$60/bowl",e:"🍜",bg:"#F6E7BF",u:"一碗",ing:["pork balls","wheat noodles"]},
     {en:"Pork Ball Soup with Rice Vermicelli",zh:"貢丸湯米粉",py:"gòngwán tāng mǐfěn",pr:"$60/bowl",e:"🍜",bg:"#F2EEE3",u:"一碗",ing:["pork balls","rice noodles"]},
     {en:"Pork Ball Soup with Egg Noodles",zh:"貢丸湯意麵",py:"gòngwán tāng yìmiàn",pr:"$60/bowl",e:"🍜",bg:"#FBEFC4",u:"一碗",ing:["pork balls","egg noodles"]},
     {en:"Pork Ball Soup with Flat Rice Noodles",zh:"貢丸湯粄條",py:"gòngwán tāng bǎntiáo",pr:"$60/bowl",e:"🍜",bg:"#F2EEE3",u:"一碗",ing:["pork balls","flat rice noodles"]},
-    {en:"Dry Yellow Noodles",zh:"乾油麵",py:"gān yóumiàn",pr:"$40 S / $60 L",e:"🍝",bg:"#F6E7BF",u:"一碗",ing:["wheat noodles","minced pork sauce","bean sprouts"]}, // ⚠️ 有沒有肉燥
+    {en:"Dry Yellow Noodles",zh:"乾油麵",py:"gān yóumiàn",pr:"$40 S / $60 L",e:"🍝",bg:"#F6E7BF",u:"一碗",ing:["wheat noodles","minced pork sauce","bean sprouts"]},
     {en:"Dry Flat Rice Noodles",zh:"乾粄條",py:"gān bǎntiáo",pr:"$40 S / $60 L",e:"🍝",bg:"#F2EEE3",u:"一碗",ing:["flat rice noodles","minced pork sauce","bean sprouts"]},
     {en:"Dry Egg Noodles",zh:"乾意麵",py:"gān yìmiàn",pr:"$40 S / $60 L",e:"🍝",bg:"#FBEFC4",u:"一碗",ing:["egg noodles","minced pork sauce","bean sprouts"]}]},
    {c:"Sides 小菜",items:[
@@ -254,8 +261,8 @@ const R=[
     {en:"Pork Diaphragm",zh:"肝連",py:"gānlián",pr:"$60",e:"🥩",bg:"#F2D6C6",u:"一份",ing:["pork","ginger","scallion"]},
     {en:"Pork Cheek",zh:"嘴邊肉",py:"zuǐbiānròu",pr:"$60",e:"🥩",bg:"#F2D6C6",u:"一份",ing:["pork","ginger","scallion"]},
     {en:"Pork Intestine",zh:"粉腸",py:"fěncháng",pr:"$55",e:"🥩",bg:"#F2D6C6",u:"一份",ing:["pork","ginger","scallion"]},
-    {en:"Century Egg Tofu",zh:"皮蛋豆腐",py:"pídàn dòufu",pr:"$35",e:"🥚",bg:"#EEF1F5",u:"一份",ing:["century egg","tofu","soy sauce","scallion"]}, // ⚠️ 有沒有柴魚片
-    {en:"Blanched Greens (ask for no braising sauce = vegetarian)",zh:"燙青菜",py:"tàng qīngcài",pr:"$35",e:"🥬",bg:"#DDEBD3",u:"一份",ing:["vegetables","garlic"]}, // 預設清燙；滷汁是另外選的
+    {en:"Century Egg Tofu",zh:"皮蛋豆腐",py:"pídàn dòufu",pr:"$35",e:"🥚",bg:"#EEF1F5",u:"一份",ing:["century egg","tofu","soy sauce","scallion"]},
+    {en:"Blanched Greens (ask for no braising sauce = vegetarian)",zh:"燙青菜",py:"tàng qīngcài",pr:"$35",e:"🥬",bg:"#DDEBD3",u:"一份",ing:["vegetables","garlic"]},
     {en:"Braised Bamboo Shoots",zh:"魯筍干",py:"lǔ sǔngān",pr:"$35",e:"🎋",bg:"#EADBC1",u:"一份",ing:["bamboo shoots","braising sauce"]},
     {en:"Pork Head Skin",zh:"豬頭皮",py:"zhūtóupí",pr:"$30",e:"🥩",bg:"#F2D6C6",u:"一份",ing:["pork","ginger","scallion"]},
     {en:"Braised Tofu & Kelp Combo",zh:"豆干海帶（雙拼）",py:"dòugān hǎidài (shuāngpīn)",pr:"$25",e:"🟫",bg:"#EADBC1",u:"一份",ing:["dried tofu","kelp","braising sauce"]},
