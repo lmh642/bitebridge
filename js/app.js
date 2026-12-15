@@ -136,7 +136,7 @@ function vMenu(){
  const cats=r.cats.map(c=>({c:c.c,items:c.items.filter(it=>must?it.must:ok.has(it))})).filter(c=>c.items.length);
  const hid=must?[]:all(r).filter(it=>!ok.has(it));
  const hidCats=r.cats.map(c=>({c:c.c,items:c.items.filter(it=>!ok.has(it))})).filter(c=>c.items.length);
- const hidHTML=!hid.length?"":`<button class="ghostbtn" data-act="showhidden">${S.sh?"Hide":"Show"} ${hid.length} hidden dish${hid.length>1?"es":""}</button>`+(S.sh?`<div class="dnote warn"><span>⚠️</span><span>These dishes don't fit your picks. The reason is shown on each one.</span></div>`+hidCats.map(c=>`<div class="cat">${c.c}</div>${c.items.map(it=>itemCard(it,r,S)).join("")}`).join(""):"");
+ const hidHTML=!hid.length?"":`<button class="ghostbtn" data-act="showhidden">${S.sh?"Hide":"Show"} ${hid.length} hidden dish${hid.length>1?"es":""}</button>`+(S.sh?`<div class="dnote warn"><span>⚠️</span><span>These dishes don't fit your picks. </span></div>`+hidCats.map(c=>`<div class="cat">${c.c}</div>${c.items.map(it=>itemCard(it,r,S)).join("")}`).join(""):"");
  const seg=`<div class="dtabs mtabs"><button class="dtab ${must?"":"on"}" data-mt="menu">🍽️ Menu for you</button><button class="dtab ${must?"on":""}" data-mt="must">🔥 Must eat</button></div>`;
  if(must)note=`<div class="dnote"><span>‼️</span><span><b>Must eat:</b> the dishes this shop is known for. Shown even if they don't fit your picks; check the warnings.</span></div>`;
  return `<button class="back" data-go="${S.from}">← ${S.from==="today"?"Today's picks":"All restaurants"}</button>
@@ -264,3 +264,11 @@ document.addEventListener("keydown",e=>{
 });
 try{speechSynthesis.getVoices()}catch(e){}
 render();
+function updateClock(){
+  const el=document.querySelector(".status-time");
+  if(!el)return;
+  const now=new Date();
+  el.textContent=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+}
+updateClock();
+setInterval(updateClock,1000);
