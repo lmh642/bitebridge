@@ -37,7 +37,7 @@ function undHTML(P){const o=parseNote(P.note);if(!P.note.trim())return `Understa
  return k.length?"We understood: "+k.join(""):`<span class="k q">Try “no egg”, “under NT$100” or “within 5 min”</span>`}
 
 /* ===== State ===== */
-const S={view:"pref",rid:null,tab:"all",mt:"menu",tr:{dir:"en",text:"",res:null,back:null,busy:false,err:""},feat:0,from:"list",
+const S={view:"pref",rid:null,tab:"all",mt:"menu",sh:false,tr:{dir:"en",text:"",res:null,back:null,busy:false,err:""},feat:0,from:"list",prev:null,
  protein:new Set(),cuisine:new Set(),spice:null,diet:new Set(),alg:new Set(),note:"",seed:0};
 /* Personal profile: saved on this device */
 const PROF={name:"",protein:new Set(),cuisine:new Set(),spice:null,diet:new Set(),alg:new Set(),note:""};
@@ -64,7 +64,7 @@ function protOk(it,P=S){if(!P.protein.size)return true;const t=tags(it);if(![...
  return [...P.protein].some(p=>{const k=PROTEIN[p];if(k==="veg")return fit(it,null,"ovo");if(k==="seafood")return t.has("sea")||t.has("shellfish");return t.has(k)})}
 function safe(it,r,P=S){if(P.spice==="Not spicy"&&heat(it)>0)return false;if(P.spice==="A little"&&heat(it)>1)return false;if([...P.alg].some(a=>tags(it).has(a)))return false;const o=parseNote(P.note);if(avoidHits(it,o).length)return false;if(o.budget&&price(it)>o.budget)return false;return [...P.diet].every(d=>fit(it,r,d))}
 function matches(r,P=S){if(P.cuisine.size&&!P.cuisine.has(r.cuisine))return[];const o=parseNote(P.note);if(o.walk&&r.walk>o.walk)return[];return all(r).filter(it=>safe(it,r,P)&&protOk(it,P))}
-function sign(r,h){return `<div class="board" style="background:${r.sign.bg};color:${r.sign.fg}"><b class="zh">${r.zh}</b><small>${r.sub}</small></div>`}
+function sign(r){return r.photo?`<img class="rphoto" src="${esc(r.photo)}" alt="${esc(r.en)}">`:`<div class="board" style="background:${r.sign.bg};color:${r.sign.fg}"><b class="zh">${r.zh}</b><small>${r.sub}</small></div>`}
 function prog(n){$("#prog").innerHTML=[1,2,3,4].map(i=>`<s class="${i===n?"on":""}"></s>`).join("")+`&nbsp;${n}/4`}
 
 /* ===== Shared preference form (Lunch page + Profile page) ===== */
@@ -77,27 +77,14 @@ function prefForm(P,o){
  <div class="half">Allergies & restrictions</div>
  <div class="grp"><div class="gh"><b>Diet / religion</b><small>Same icons as the menu tabs</small></div><div class="irow">${DIET.slice(1).map(d=>iChip(d,"diet","")).join("")}</div></div>
  <div class="grp"><div class="gh"><b>Allergens</b><small>Marked under every dish</small></div><div class="irow">${ALG.map(a=>iChip(a,"alg","al")).join("")}</div></div>
- <div class="grp"><div class="gh"><b>Notes</b><small>Optional</small></div><textarea class="note" data-o="${o}" placeholder="e.g. No cilantro and no egg · Under NT$100 · Within 5 min walk">${esc(P.note)}</textarea><div class="und" id="und-${o}">${undHTML(P)}</div></div>`}
+ <div class="grp"><div class="gh"><b>Notes</b><small>Optional</small></div><textarea class="note" id="note-${o}" name="note-${o}" data-o="${o}" placeholder="e.g. No cilantro and no egg · Under NT$100 · Within 5 min walk">${esc(P.note)}</textarea><div class="und" id="und-${o}">${undHTML(P)}</div></div>`}
 
 /* ===== 1. Preferences ===== */
 function vPref(){
  return `<div class="eyebrow">A few picks, a lunch that feels like you</div>
  <h1>What sounds good today?</h1>
  <button class="idea" data-act="today"><span class="e">🎲</span><span><b>No idea today? Pick for me</b><small>Uses ${PROF.name?esc(PROF.name)+"'s":"your"} saved profile</small></span><span class="arr">→</span></button>
- <div class="hero"><svg viewBox="0 0 350 150" preserveAspectRatio="xMidYMid slice">
-  <rect width="350" height="150" fill="#9AA3A0"/><path d="M0 150L60 0h60L80 150z" fill="#B5BCB8"/><path d="M0 0h350v18H0z" fill="#3B3B3B"/><path d="M0 0h20l-8 18H-8zM40 0h20l-8 18H32zM80 0h20l-8 18H72zM120 0h20l-8 18h-20zM160 0h20l-8 18h-20z" fill="#F2D15A"/>
-  <circle cx="320" cy="40" r="70" fill="#7DAA5C"/><circle cx="290" cy="20" r="40" fill="#8DBB6A"/>
-  <g stroke="#3A2E28" stroke-width="2" stroke-linejoin="round">
-   <path d="M256 108C240 99 220 100 210 108C202 115 202 136 210 143C220 150 240 150 256 144" fill="#F3E6D8"/>
-   <path d="M252 108H352V144H252z" fill="#F3E6D8" stroke="none"/><path d="M255 108H320M255 144H320" fill="none"/>
-   <path d="M210 117h11M208 126h13M210 135h11" fill="none" stroke-linecap="round"/><path d="M243 102c-7-6-20-7-29 1" fill="none" stroke-linecap="round"/>
-   <path d="M318 100H352V150H318z" fill="#5E7F9E"/><path d="M318 100v50" stroke-width="2.4"/>
-   <rect x="262" y="103" width="18" height="44" rx="3" fill="#6B4A33"/><circle cx="271" cy="125" r="13" fill="#fff" stroke-width="2.4"/><rect x="269" y="108" width="4" height="4" fill="#C9C2B4" stroke-width="1.2"/>
-   <path d="M271 125v-8M271 125h6" stroke="#C96A3B" stroke-width="2" stroke-linecap="round"/></g>
-  <g transform="rotate(-18 125 85)"><path d="M100 40h56l-7 88h-42z" fill="#F0A54A" fill-opacity=".85" stroke="#3A2E28" stroke-width="2.4"/><path d="M98 40h60" stroke="#3A2E28" stroke-width="3"/><rect x="132" y="2" width="7" height="48" fill="#C96A3B" stroke="#3A2E28" stroke-width="2"/>
-   <circle cx="114" cy="112" r="5" fill="#3A2213"/><circle cx="126" cy="117" r="5" fill="#3A2213"/><circle cx="139" cy="111" r="5" fill="#3A2213"/><circle cx="120" cy="103" r="5" fill="#3A2213"/><circle cx="134" cy="102" r="5" fill="#3A2213"/>
-   <circle cx="128" cy="70" r="12" fill="#fff" stroke="#3A2E28" stroke-width="2"/><path d="M122 70h12" stroke="#C96A3B" stroke-width="3"/></g>
-  <path d="M70 150c5-30 20-48 40-52l28 6c10 4 8 16-2 16l-16-2 4 32z" fill="#F3E6D8" stroke="#3A2E28" stroke-width="2"/></svg></div>
+ <div class="hero"><img src="images/Hand Drawing.jpg" alt="Hand drawn lunch illustration" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'empty',textContent:'Place Hand Drawing.jpg in images/Hand Drawing.jpg'}))"></div>
 
  ${prefForm(S,'cur')}
  <button class="cta" data-go="list">Find lunch <span>→</span></button>
@@ -116,23 +103,26 @@ function vList(){
   <rect x="0" y="82" width="350" height="12" fill="#fff"/><text x="12" y="91" font-size="7.5" fill="#8A8F86" font-family="Inter">Zhinan Rd. Sec. 2 指南路二段</text>
   <rect x="190" y="0" width="10" height="100" fill="#fff"/><rect x="70" y="0" width="8" height="82" fill="#fff"/>
   <path d="M150 94v12" stroke="#3D5E3A" stroke-width="2"/><rect x="138" y="100" width="24" height="8" rx="2" fill="#3D5E3A"/><text x="150" y="106" text-anchor="middle" font-size="5.5" fill="#fff" font-family="Inter">GATE</text>
-  ${R.map((r,i)=>ids.has(r.id)?`<g class="pin" data-pin="${r.id}"><path d="M${r.x} ${r.y}c-9 0-14-7-14-13a14 14 0 0 1 28 0c0 6-5 13-14 13z" transform="translate(0 -6)" fill="#3D5E3A" stroke="#fff" stroke-width="2"/><text x="${r.x}" y="${r.y-15}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="Inter">${L.findIndex(x=>x.r.id===r.id)+1}</text><rect x="${r.x+12}" y="${r.y-30}" width="${r.en.length*4.6+10}" height="14" rx="7" fill="#fff" stroke="#D5D2C7"/><text x="${r.x+17}" y="${r.y-20}" font-size="8" font-weight="600" fill="#1E2A1E" font-family="Inter">${r.en}</text></g>`:"").join("")}
+  ${R.map(r=>ids.has(r.id)?`<g class="pin" data-pin="${r.id}"><path d="M${r.x} ${r.y}c-9 0-14-7-14-13a14 14 0 0 1 28 0c0 6-5 13-14 13z" transform="translate(0 -6)" fill="#3D5E3A" stroke="#fff" stroke-width="2"/><text x="${r.x}" y="${r.y-15}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="Inter">${L.findIndex(x=>x.r.id===r.id)+1}</text><rect x="${r.x+12}" y="${r.y-30}" width="${r.en.length*4.6+10}" height="14" rx="7" fill="#fff" stroke="#D5D2C7"/><text x="${r.x+17}" y="${r.y-20}" font-size="8" font-weight="600" fill="#1E2A1E" font-family="Inter">${r.en}</text></g>`:"").join("")}
   <circle cx="150" cy="120" r="0"/></svg></div>`;
  return `<button class="back" data-go="pref">← Edit preferences</button><div class="eyebrow">Your lunch shortlist</div><h1>Find your next favorite.</h1>
  <p class="sub">Tap a card to see its menu, tap the photo to open Google Maps.</p>
  <div class="picked">${picked.map(p=>`<span class="chip on">${esc(p)}</span>`).join("")}<button class="edit" data-go="pref">Edit</button></div>
  ${S.note.trim()?`<div class="und" style="margin:-4px 0 10px">📝 ${undHTML(S).replace("We understood: ","")}</div>`:""}
- ${window.initMap&&window.L&&window.L.map?'<div class="map" id="leafmap"></div>':map}
+ ${window.initMap&&window.maplibregl?'<div class="map" id="leafmap"></div>':map}
  ${L.length?L.map(({r,m},i)=>`<div class="rcard" id="rc-${r.id}">
    <a class="sign" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.q)}" target="_blank" rel="noopener" style="background:linear-gradient(#5b5f63,#2f3134)">${i===0?'<span class="match">✓ A match for your picks</span>':""}${sign(r)}<span class="gm">📍 Google Maps ↗</span></a>
    <button class="rb" data-r="${r.id}"><div><h3>${r.en}</h3><p>🚶 ${r.walk} min from NCCU · ${r.desc}</p><div class="tags">${r.tags}</div><p>${m.length} dish${m.length>1?"es":""} fit your picks</p></div><span class="go">Menu ›</span></button></div>`).join("")
- :`<div class="empty">No restaurant fits every pick.<br>Try removing a protein or cuisine.</div>`}`}
+ :`<div class="empty">No restaurant fits every pick.<br>Try removing a protein or cuisine.</div>`}
+ <div class="fb-bubble"><div><b>Spotted an update?</b><span>Price, hours, or menu changed? Tell us.</span></div><button type="button" class="fb-btn" data-act="report-store">Report</button></div>`;}
 
 /* ===== 3. English menu ===== */
 function itemCard(it,r,P){const hit=algOf(it).filter(a=>P.alg.has(a.id));const nd=[...P.diet].filter(x=>!fit(it,r,x)).map(x=>DIET.find(y=>y.id===x).name);
  const no=parseNote(P.note),av=avoidHits(it,no);
  const w=[hit.length?`Contains your allergen: ${hit.map(h=>h.name).join(", ")}`:"",nd.length?`Not ${nd.join(" / ")}`:"",av.length?`Has ${av.map(a=>a.w).join(", ")} (your note)`:"",no.budget&&price(it)>no.budget?`Over your NT$${no.budget} budget`:"",(P.spice==="Not spicy"&&heat(it)>0)||(P.spice==="A little"&&heat(it)>1)?"Too spicy for you":""].filter(Boolean).join(" · ");
- return `<div class="item ${w?"flag":""}">${it.must?`<span class="must">必吃</span>`:""}<div class="photo" style="background:${it.bg}">${it.e}<span class="unit zh">${it.u}</span></div>
+ const fallback=esc(it.e).replace(/'/g,"&#39;");
+ const media=it.img?`<img src="${esc(it.img)}" alt="${esc(it.en)}" loading="lazy" onerror="this.remove();this.parentNode.insertAdjacentText('afterbegin','${fallback}')">`:esc(it.e);
+ return `<div class="item ${w?"flag":""}">${it.must?`<span class="must">必吃</span>`:""}<div class="photo" style="background:${it.bg}">${media}<span class="unit zh">${it.u}</span></div>
    <div class="it"><h4>${esc(it.en)}</h4><div class="cz"><span class="zh">${it.zh}</span> <i>(${it.py})</i></div>
    <div class="pr">${it.pr}, Ingredients:</div><div class="ing">${esc(it.ing.join(", "))}</div>${algRow(it,P)}${w?`<div class="yw">⚠ Doesn't fit you: ${esc(w)}</div>`:""}</div></div>`}
 function algRow(it,P=S){const a=algOf(it);if(!a.length)return `<div class="algs"><span class="alg none">✓ No listed allergens</span></div>`;
@@ -145,8 +135,8 @@ function vMenu(){
  const ok=new Set(matches(r)),must=S.mt==="must";
  const cats=r.cats.map(c=>({c:c.c,items:c.items.filter(it=>must?it.must:ok.has(it))})).filter(c=>c.items.length);
  const hid=must?[]:all(r).filter(it=>!ok.has(it));
-const hidCats=r.cats.map(c=>({c:c.c,items:c.items.filter(it=>!ok.has(it))})).filter(c=>c.items.length);
-const hidHTML=!hid.length?"":`<button class="ghostbtn" data-act="showhidden">${S.sh?"Hide":"Show"} ${hid.length} hidden dish${hid.length>1?"es":""}</button>`+(S.sh?`<div class="dnote warn"><span>⚠️</span><span>These dishes don't fit your picks. The reason is shown on each one.</span></div>`+hidCats.map(c=>`<div class="cat">${c.c}</div>${c.items.map(it=>itemCard(it,r,S)).join("")}`).join(""):"");
+ const hidCats=r.cats.map(c=>({c:c.c,items:c.items.filter(it=>!ok.has(it))})).filter(c=>c.items.length);
+ const hidHTML=!hid.length?"":`<button class="ghostbtn" data-act="showhidden">${S.sh?"Hide":"Show"} ${hid.length} hidden dish${hid.length>1?"es":""}</button>`+(S.sh?`<div class="dnote warn"><span>⚠️</span><span>These dishes don't fit your picks. The reason is shown on each one.</span></div>`+hidCats.map(c=>`<div class="cat">${c.c}</div>${c.items.map(it=>itemCard(it,r,S)).join("")}`).join(""):"");
  const seg=`<div class="dtabs mtabs"><button class="dtab ${must?"":"on"}" data-mt="menu">🍽️ Menu for you</button><button class="dtab ${must?"on":""}" data-mt="must">🔥 Must eat</button></div>`;
  if(must)note=`<div class="dnote"><span>‼️</span><span><b>Must eat:</b> the dishes this shop is known for. Shown even if they don't fit your picks; check the warnings.</span></div>`;
  return `<button class="back" data-go="${S.from}">← ${S.from==="today"?"Today's picks":"All restaurants"}</button>
@@ -154,16 +144,13 @@ const hidHTML=!hid.length?"":`<button class="ghostbtn" data-act="showhidden">${S
  <div class="sign mbanner" style="background:linear-gradient(#5b5f63,#2f3134);border-radius:12px">${sign(r)}</div>
  <div class="avail">English Menu Available in Store: ✅</div>
  ${seg}<div class="mpanel">${note}
- ${cats.length?cats.map(c=>`<div class="cat">${c.c}</div>${c.items.map(it=>{
-   return itemCard(it,r,S)}).join("")}`).join("")
+ ${cats.length?cats.map(c=>`<div class="cat">${c.c}</div>${c.items.map(it=>itemCard(it,r,S)).join("")}`).join("")
   :must?`<div class="empty">Must-eat dishes for this shop are coming soon.</div>`:`<div class="empty">No dishes here fit your picks.<br>Try editing your preferences.</div>`}${hidHTML}</div>
  <p class="fine">Filters are a guide, not a guarantee. Always confirm ingredients and allergens with the restaurant.</p><div style="height:64px"></div>`}
 
 /* ===== 4. Audio help ===== */
 function notePhrase(){const o=parseNote(S.note);const a=o.avoid.filter(x=>x.zh);if(!a.length)return null;
  return {en:"Please don't add "+a.map(x=>x.w).join(" or ")+". Thank you!",zh:"請不要加"+a.map(x=>x.zh).join("、")+"，謝謝。",py:"from your notes"}}
-/* Two-way translation: MyMemory (no key) + pinyin-pro for pinyin.
-   Default English → Chinese; tap ⇄ to switch to Chinese → English for the clerk. */
 const phr=i=>i===-2?S.tr.res:i===-1?notePhrase():PHR[i];
 async function translate(){const t=S.tr.text.trim();if(!t){toast("Type something first");return}if(S.tr.busy)return;
  S.tr.busy=true;S.tr.err="";render(true);
@@ -243,7 +230,6 @@ document.addEventListener("click",e=>{
   const P=d.o==="prof"?PROF:S;
   const s=P[d.tog];
   s.has(d.v)?s.delete(d.v):s.add(d.v);
-  // Auto-sync Allergies & restrictions (diet & alg) between Lunch and Profile
   if(d.tog==="diet"||d.tog==="alg"){
    const other=P===PROF?S:PROF;
    other[d.tog]=new Set(s);
@@ -258,10 +244,11 @@ document.addEventListener("click",e=>{
  if(d.act==="today"){S.seed=Math.floor(Math.random()*1000);go("today");return}
  if(d.act==="shuffle"){S.seed++;render();return}
  if(d.act==="useprof"){loadProfInto();go("list");return}
+ if(d.act==="report-store"){const note=prompt("What changed for a restaurant (price, hours, menu, or closed)?");if(note&&note.trim()){const rep=JSON.parse(localStorage.getItem("bitebridge_reports")||"[]");rep.push({note:note.trim(),at:new Date().toISOString()});localStorage.setItem("bitebridge_reports",JSON.stringify(rep));toast("Thanks! Update saved for the team.")}return}
  if(d.go){if(d.go==="speak"&&S.view!=="speak")S.feat=notePhrase()?-1:(S.feat>0?S.feat:0);go(d.go);return}
  if(d.r){if(S.view==="today"||S.view==="me")loadProfInto();S.rid=d.r;S.tab="all";S.mt="menu";S.sh=false;S.from=S.view==="today"?"today":"list";go("menu");return}
  if(d.tab){S.tab=d.tab;render(true);return}
- if(d.mt){S.mt=d.mt;S.sh=false;render(true);return}  
+ if(d.mt){S.mt=d.mt;S.sh=false;render(true);return}
  if(d.act==="showhidden"){S.sh=!S.sh;render(true);return}
  if(d.feat!==undefined){S.feat=+d.feat;render();return}
  if(d.play!==undefined){speak(phr(+d.play).zh);return}
