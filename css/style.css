@@ -19,7 +19,7 @@ a{color:inherit;text-decoration:none}
 .prog{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
 .prog s{width:6px;height:6px;border-radius:3px;background:#D4D0C4;text-decoration:none}
 .prog s.on{width:20px;background:var(--green)}
-.body{flex:1;overflow-y:auto;padding:2px 20px 24px;position:relative}
+.body{flex:1;min-height:0;overflow-y:auto;padding:2px 20px 24px;position:relative}
 .body::-webkit-scrollbar{width:0}
 .nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:#FBFAF6;padding:9px 6px 18px}
 .nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--muted)}
@@ -29,8 +29,8 @@ a{color:inherit;text-decoration:none}
 .eyebrow{font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--ink);opacity:.8}
 h1{font-size:28px;line-height:1.1;letter-spacing:-.02em;font-weight:800;margin:4px 0 10px}
 .sub{font-size:12.5px;color:var(--muted);margin:-4px 0 10px}
-.hero{height:150px;border-radius:6px;overflow:hidden;margin:4px 0 12px}
-.hero svg{width:100%;height:100%;display:block}
+.hero{height:150px;border-radius:10px;overflow:hidden;margin:4px 0 12px;border:1px solid var(--line);background:#EFECE3}
+.hero img,.hero svg{width:100%;height:100%;object-fit:cover;display:block}
 .half{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--green);margin:16px 0 2px;display:flex;align-items:center;gap:8px}
 .half::after{content:"";flex:1;height:1px;background:var(--line)}
 .grp{margin:10px 0}
@@ -63,6 +63,7 @@ textarea.note:focus{border-color:var(--green2)}
 .rcard{background:#fff;border-radius:16px;border:1px solid var(--line);overflow:hidden;margin-bottom:12px;scroll-margin-top:8px;transition:box-shadow .2s}
 .rcard.hl{box-shadow:0 0 0 2.5px var(--green2)}
 .sign{display:block;height:96px;position:relative;overflow:hidden}
+.sign .rphoto{width:100%;height:100%;object-fit:cover;display:block}
 .sign .board{position:absolute;inset:14px 10px 18px;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.25),inset 0 0 0 3px rgba(255,255,255,.15)}
 .sign .board b{font-size:30px;font-weight:900;letter-spacing:.14em;line-height:1}
 .sign .board small{font-size:8px;letter-spacing:.12em;margin-top:5px;font-weight:600;opacity:.85}
@@ -102,6 +103,7 @@ textarea.note:focus{border-color:var(--green2)}
 .it h4{padding-right:40px}
 .item.flag{box-shadow:inset 0 0 0 1.5px #E9B6AA}
 .photo{flex:none;width:86px;height:86px;border-radius:10px;display:grid;place-items:center;font-size:40px;position:relative;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
 .photo .unit{position:absolute;left:0;bottom:0;background:#F2C94C;color:#3A2A00;font-size:10px;font-weight:700;padding:2px 6px;border-top-right-radius:8px}
 .it{flex:1;min-width:0}
 .it h4{font-size:14px;font-weight:600;line-height:1.25}
@@ -117,6 +119,12 @@ textarea.note:focus{border-color:var(--green2)}
 .yw{font-size:10.5px;color:var(--red);font-weight:700;margin-top:4px}
 .helpbar{position:absolute;left:16px;right:16px;bottom:10px;z-index:6;background:var(--green);color:#fff;border-radius:999px;padding:12px 14px 12px 20px;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px;box-shadow:0 10px 24px -8px rgba(0,0,0,.4)}
 .helpbar span.w{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center}
+
+/* feedback bubble */
+.fb-bubble{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px 14px;margin:14px 0 6px;font-size:12px}
+.fb-bubble b{display:block;font-size:12.5px}
+.fb-bubble span{color:var(--muted)}
+.fb-btn{flex:none;background:var(--gsoft);color:var(--green);font-weight:700;font-size:11.5px;border-radius:999px;padding:7px 12px}
 
 /* speak */
 .trbox{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:14px}
@@ -169,7 +177,6 @@ textarea.note:focus{border-color:var(--green2)}
 .pcard .av{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:22px}
 .pcard input{background:transparent;border:0;border-bottom:1px dashed rgba(255,255,255,.5);color:#fff;font-size:18px;font-weight:700;width:100%;outline:none;padding:2px 0}
 .pcard small{font-size:11.5px;opacity:.85}
-.pspace{min-height:360px}
 .pick{background:#fff;border-radius:16px;border:1px solid var(--line);margin-bottom:12px;overflow:hidden}
 .pick .from{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:12px;font-weight:600}
 .pick .from span{color:var(--muted);font-weight:500}
